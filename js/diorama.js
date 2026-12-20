@@ -68,9 +68,10 @@ function initDiorama() {
     if (Math.abs(i) > 4) box(i, 0.01, 0, 1.4, 0.03, 0.15, laneMat);    // sayap jembatan
   }
 
-  // Stone river embankments -- dinding tebing, pas dengan level jalan
-  box(-4.5, 0, 0, 1.5, 3.0, 15, stoneMat);
-  box(4.5, 0, 0, 1.5, 3.0, 15, stoneMat);
+  // Stone river embankments -- dinding tebing rendah, puncak sedikit di bawah
+  // level jalan (y ≈ -0.2) agar tidak "menutupi" jalan & terlihat natural
+  box(-4.5, -0.9, 0, 1.5, 1.4, 15, stoneMat);
+  box(4.5, -0.9, 0, 1.5, 1.4, 15, stoneMat);
 
   // ---------- TIANG LISTRIK (Utility Poles) ----------
   const poleMat = mat(0x374151);
