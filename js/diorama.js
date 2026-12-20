@@ -49,16 +49,28 @@ function initDiorama() {
   const fencePostMat = mat(0xffffff);
   const stripeMat = mat(0x2563eb); // blue stripe
 
-  // Ground far out (grass banks)
-  box(-12, -0.6, 0, 10, 0.8, 20, groundMat);
-  box(12, -0.6, 0, 10, 0.8, 20, groundMat);
+  // Ground far out (grass banks) -- diperpanjang sampai menyentuh tanggul
+  box(-11, -0.5, 0, 12.5, 0.8, 20, groundMat);
+  box(11, -0.5, 0, 12.5, 0.8, 20, groundMat);
 
-  // ROAD in front (Jl. Sri Sedani)
+  // ROAD in front (Jl. Sri Sedani) -- permukaan jalan di y = 0
   box(0, -0.1, 7.5, 30, 0.2, 5, roadMat);
 
-  // Stone river embankments
-  box(-4.5, 0, 0, 1.5, 3.0, 15, stoneMat);
-  box(4.5, 0, 0, 1.5, 3.0, 15, stoneMat);
+  // ROAD sayap kiri & kanan, sejalan sumbu x (poros jembatan)
+  // Permukaan sayap disamakan dengan permukaan dek jembatan (y = 0) agar MULUS nyambung
+  box(-9, -0.1, 0, 10, 0.2, 2.0, roadMat);   // x: -14 .. -4
+  box(9, -0.1, 0, 10, 0.2, 2.0, roadMat);    // x:   4 .. 14
+
+  // MARKA JALAN (garis putus-putus kuning)
+  const laneMat = mat(0xffd43b);
+  for (let i = -13; i <= 13; i += 2.5) {
+    box(i, 0.01, 7.5, 1.4, 0.03, 0.15, laneMat);                       // jalan depan
+    if (Math.abs(i) > 4) box(i, 0.01, 0, 1.4, 0.03, 0.15, laneMat);    // sayap jembatan
+  }
+
+  // Stone river embankments -- dinding tebing, puncak sejajar permukaan jalan (y = 0)
+  box(-4.5, -0.8, 0, 1.5, 1.6, 15, stoneMat);
+  box(4.5, -0.8, 0, 1.5, 1.6, 15, stoneMat);
 
   // ---------- TIANG LISTRIK (Utility Poles) ----------
   const poleMat = mat(0x374151);
@@ -75,13 +87,14 @@ function initDiorama() {
   pole(8, -4);
 
   // ---------- SUNGAI (biru mengalir - pas mengisi celah tanggul) ----------
+  // Permukaan air di y = -1.2, lebih rendah dari jalan (y = 0) -- sungai tampak "terkulim" di bawah jembatan
   const riverMat = mat(0x4aa3e0, { transparent: true, opacity: 0.92 });
-  box(0, -0.15, 0, 7.4, 0.4, 15, riverMat);
+  box(0, -1.4, 0, 7.5, 0.4, 15, riverMat);
   // arus: strip terang bergerak
   const flowMat = mat(0x8fd0f0, { transparent: true, opacity: 0.55 });
   const strips = [];
   for (let i = 0; i < 6; i++) {
-    const s = box(-2.5 + i * 1.0, -0.02, -5, 0.6, 0.05, 1.4, flowMat);
+    const s = box(-2.5 + i * 1.0, -1.17, -5, 0.6, 0.05, 1.4, flowMat);
     s.userData.baseZ = s.position.z;
     s.userData.speed = 0.9 + i * 0.2;
     s.userData.offset = i * 1.1;
@@ -93,53 +106,40 @@ function initDiorama() {
   const steelDark = mat(0x606060); // dark gray structure
   const concreteDark = mat(0xb8b8b0); // concrete pillar color
 
-  // Pilar beton jembatan yang lebih kokoh
-  const abutmentWidth = 0.5;
-  box(-3.7, 0.2, 0, abutmentWidth, 2.0, 1.0, concreteDark); // left abutment
-  box(3.7, 0.2, 0, abutmentWidth, 2.0, 1.0, concreteDark); // right abutment
-  box(-1.8, 0.2, 0, abutmentWidth, 2.0, 0.6, concreteDark); // pier 1
-  box(1.8, 0.2, 0, abutmentWidth, 2.0, 0.6, concreteDark); // pier 2
-  box(0, 0.2, 0, abutmentWidth, 2.0, 0.6, concreteDark); // center pier
+  // Pilar beton jembatan -- dari dasar sungai s/d bawah dek
+  const abutmentW = 0.6;
+  box(-3.6, -0.9, 0, abutmentW, 1.4, 1.4, concreteDark); // abutment kiri
+  box(3.6, -0.9, 0, abutmentW, 1.4, 1.4, concreteDark);  // abutment kanan
+  // Pilar sungai (4 pier, menembus air sampai bawah dek)
+  [-2.7, -0.9, 0.9, 2.7].forEach((x) => {
+    box(x, -0.9, 0, 0.75, 1.4, 0.9, concreteDark);
+  });
 
   // Bridge Main Structure (Truss)
-  // Base deck
-  box(0, 1.2, 0, 8.0, 0.2, 2.0, steelMat);
+  // Dek jembatan sejajar permukaan jalan (top = 0) -> nyambung mulus dengan sayap jalan
+  box(0, -0.1, 0, 8.0, 0.2, 2.0, steelMat);
 
-  // Truss verticals (left side)
+  // Truss verticals (kiri & kanan)
   for (let i = -3; i <= 3; i++) {
-    box(i, 1.8, 0.9, 0.15, 0.4, 0.15, steelDark);
+    box(i, 0.5, 0.9, 0.15, 0.4, 0.15, steelDark);
+    box(i, 0.5, -0.9, 0.15, 0.4, 0.15, steelDark);
   }
-  // Truss diagonals (left side) - simplified as slanted boxes
+  // Truss diagonals (kiri & kanan)
   for (let i = -3; i < 3; i++) {
-    const d = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.12, 0.12), steelDark);
-    d.position.set(i + 0.5, 2.1, 0.9);
-    d.rotation.z = 0.3;
-    root.add(d);
-    const d2 = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.12, 0.12), steelDark);
-    d2.position.set(i + 0.5, 1.5, 0.9);
-    d2.rotation.z = -0.3;
-    root.add(d2);
+    const mk = (y, z, rot) => {
+      const d = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.12, 0.12), steelDark);
+      d.position.set(i + 0.5, y, z);
+      d.rotation.z = rot;
+      root.add(d);
+    };
+    mk(0.8, 0.9, 0.3);
+    mk(0.2, 0.9, -0.3);
+    mk(0.8, -0.9, -0.3);
+    mk(0.2, -0.9, 0.3);
   }
-  // Top rail (left side)
-  box(0, 2.2, 0.9, 8.0, 0.1, 0.1, steelDark);
-
-  // Truss verticals (right side)
-  for (let i = -3; i <= 3; i++) {
-    box(i, 1.8, -0.9, 0.15, 0.4, 0.15, steelDark);
-  }
-  // Truss diagonals (right side)
-  for (let i = -3; i < 3; i++) {
-    const d = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.12, 0.12), steelDark);
-    d.position.set(i + 0.5, 2.1, -0.9);
-    d.rotation.z = -0.3;
-    root.add(d);
-    const d2 = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.12, 0.12), steelDark);
-    d2.position.set(i + 0.5, 1.5, -0.9);
-    d2.rotation.z = 0.3;
-    root.add(d2);
-  }
-  // Top rail (right side)
-  box(0, 2.2, -0.9, 8.0, 0.1, 0.1, steelDark);
+  // Top rail (kiri & kanan)
+  box(0, 0.9, 0.9, 8.0, 0.1, 0.1, steelDark);
+  box(0, 0.9, -0.9, 8.0, 0.1, 0.1, steelDark);
 
   // ---------- PAGAR JALAN (Jl. Sri Sedani Style) ----------
   function roadFence(zOffset) {
