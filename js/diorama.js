@@ -68,9 +68,9 @@ function initDiorama() {
     if (Math.abs(i) > 4) box(i, 0.01, 0, 1.4, 0.03, 0.15, laneMat);    // sayap jembatan
   }
 
-  // Stone river embankments -- dinding tebing, puncak sejajar permukaan jalan (y = 0)
-  box(-4.5, -0.8, 0, 1.5, 1.6, 15, stoneMat);
-  box(4.5, -0.8, 0, 1.5, 1.6, 15, stoneMat);
+  // Stone river embankments -- dinding tebing, pas dengan level jalan
+  box(-4.5, 0, 0, 1.5, 3.0, 15, stoneMat);
+  box(4.5, 0, 0, 1.5, 3.0, 15, stoneMat);
 
   // ---------- TIANG LISTRIK (Utility Poles) ----------
   const poleMat = mat(0x374151);
@@ -87,14 +87,14 @@ function initDiorama() {
   pole(8, -4);
 
   // ---------- SUNGAI (biru mengalir - pas mengisi celah tanggul) ----------
-  // Permukaan air di y = -1.2, lebih rendah dari jalan (y = 0) -- sungai tampak "terkulim" di bawah jembatan
+  // Permukaan air di y = -0.3, sedikit di bawah dek jembatan (y = -0.09)
   const riverMat = mat(0x4aa3e0, { transparent: true, opacity: 0.92 });
-  box(0, -1.4, 0, 7.5, 0.4, 15, riverMat);
+  box(0, -0.3, 0, 7.5, 0.4, 15, riverMat);
   // arus: strip terang bergerak
   const flowMat = mat(0x8fd0f0, { transparent: true, opacity: 0.55 });
   const strips = [];
   for (let i = 0; i < 6; i++) {
-    const s = box(-2.5 + i * 1.0, -1.17, -5, 0.6, 0.05, 1.4, flowMat);
+    const s = box(-2.5 + i * 1.0, -0.17, -5, 0.6, 0.05, 1.4, flowMat);
     s.userData.baseZ = s.position.z;
     s.userData.speed = 0.9 + i * 0.2;
     s.userData.offset = i * 1.1;
