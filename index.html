@@ -742,8 +742,8 @@
         // ---------- RESIZE ----------
         function resize() {
             const ratio = window.devicePixelRatio || 1;
-            const w = canvas.parentElement.clientWidth || 960;
-            const h = canvas.parentElement.clientHeight || 380;
+            const w = canvas.clientWidth || 960;
+            const h = canvas.clientHeight || 380;
             canvas.width = w * ratio;
             canvas.height = h * ratio;
             ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -751,6 +751,7 @@
             if (!state.started) showStart();
         }
         window.addEventListener('resize', resize);
+        window.addEventListener('patroli-resize', resize);
         window.resizePatroliCanvas = resize;
 
         // ---------- INIT ----------
@@ -779,6 +780,8 @@
                 sliderPanel.classList.remove('hidden');
                 gamePanel.classList.add('hidden');
             }
+            // Panggil resize game canvas via event custom setelah panel tampil
+            window.dispatchEvent(new CustomEvent('patroli-resize'));
         }
         btns.forEach(b => b.addEventListener('click', () => setTab(b.dataset.simTab)));
         setTab('slider');
