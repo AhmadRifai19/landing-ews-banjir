@@ -74,16 +74,16 @@ function initDiorama() {
   pole(-8, -4);
   pole(8, -4);
 
-  // ---------- SUNGAI (biru mengalir) ----------
+  // ---------- SUNGAI (biru mengalir - pas mengisi celah tanggul) ----------
   const riverMat = mat(0x4aa3e0, { transparent: true, opacity: 0.92 });
-  box(0, -0.15, 0, 4, 0.4, 13, riverMat);
+  box(0, -0.15, 0, 7.4, 0.4, 15, riverMat);
   // arus: strip terang bergerak
   const flowMat = mat(0x8fd0f0, { transparent: true, opacity: 0.55 });
   const strips = [];
-  for (let i = 0; i < 4; i++) {
-    const s = box(-0.5 + i * 0.9, -0.02, -5, 0.5, 0.05, 1.4, flowMat);
+  for (let i = 0; i < 6; i++) {
+    const s = box(-2.5 + i * 1.0, -0.02, -5, 0.6, 0.05, 1.4, flowMat);
     s.userData.baseZ = s.position.z;
-    s.userData.speed = 0.9 + i * 0.25;
+    s.userData.speed = 0.9 + i * 0.2;
     s.userData.offset = i * 1.1;
     strips.push(s);
   }
@@ -93,8 +93,13 @@ function initDiorama() {
   const steelDark = mat(0x606060); // dark gray structure
   const concreteDark = mat(0xb8b8b0); // concrete pillar color
 
-  // Pilar beton di sungai
-  box(0, 0.2, 0, 0.6, 2.0, 0.6, concreteDark);
+  // Pilar beton jembatan yang lebih kokoh
+  const abutmentWidth = 0.5;
+  box(-3.7, 0.2, 0, abutmentWidth, 2.0, 1.0, concreteDark); // left abutment
+  box(3.7, 0.2, 0, abutmentWidth, 2.0, 1.0, concreteDark); // right abutment
+  box(-1.8, 0.2, 0, abutmentWidth, 2.0, 0.6, concreteDark); // pier 1
+  box(1.8, 0.2, 0, abutmentWidth, 2.0, 0.6, concreteDark); // pier 2
+  box(0, 0.2, 0, abutmentWidth, 2.0, 0.6, concreteDark); // center pier
 
   // Bridge Main Structure (Truss)
   // Base deck
@@ -193,6 +198,8 @@ const fieldWaterMat = mat(0x74c0fc);
 
 // Barisan pohon rimbun di latar belakang (z = -8)
 for (let i = -14; i <= 14; i += 2.2) {
+  // Abaikan area tengah agar tidak ada pohon masuk ke jalur sungai
+  if (Math.abs(i) < 4.5) continue;
   const h = 1.6 + ((i * 3) % 4) * 0.4;
   // Batang
   box(i, h / 2, -8, 0.4, h, 0.4, trunkMat);
