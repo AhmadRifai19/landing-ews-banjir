@@ -33,6 +33,21 @@
 </head>
 <body class="bg-gray-50 text-gray-900 font-sans selection:bg-gray-200">
 
+    <!-- Dekorasi "Road" Vertikal (mengikuti scroll) — mirip referensi GDGoC IPB -->
+    <div class="road-visual" aria-hidden="true">
+        <span class="road-line"></span>
+        <span class="road-car">
+            <span class="road-car-body"></span>
+            <span class="road-car-wheel front"></span>
+            <span class="road-car-wheel back"></span>
+        </span>
+        <span class="road-marker">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2a1 1 0 0 0-1 1v18a1 1 0 1 0 2 0V3a1 1 0 0 0-1-1Zm8 9a1 1 0 1 0-2 0v11a1 1 0 1 0 2 0V11ZM6 11a1 1 0 1 0-2 0v11a1 1 0 1 0 2 0V11Z"/>
+            </svg>
+        </span>
+    </div>
+
     <!-- Sticky Navbar -->
     <nav class="fixed top-0 w-full z-50 h-[49px] bg-white/95 backdrop-blur-sm border-b-2 border-gray-900 px-4 md:px-6">
         <div class="max-w-6xl mx-auto h-full flex justify-between items-center">
@@ -899,6 +914,23 @@
 
         slider.addEventListener('input', (e) => updateSim(parseInt(e.target.value)));
         updateSim(145); // kondisi awal
+
+        // ---------- ELEMEN "ROAD CAR" (animasi scrollbar custom ala GDGoC) ----------
+        const roadCar = document.querySelector('.road-car');
+        const roadLine = document.querySelector('.road-line');
+        if (roadCar && roadLine) {
+            const updateRoadCar = () => {
+                const doc = document.documentElement;
+                const scrollable = doc.scrollHeight - doc.clientHeight;
+                const progress = scrollable > 0 ? window.scrollY / scrollable : 0;
+                const maxOffset = doc.clientHeight - 40; // tinggi viewport dikurangi margin atas/bawah
+                const offset = progress * (maxOffset - 16); // 16 = tinggi mobil kecil
+                roadCar.style.transform = `translateY(${offset}px)`;
+            };
+            window.addEventListener('scroll', updateRoadCar, { passive: true });
+            window.addEventListener('resize', updateRoadCar, { passive: true });
+            updateRoadCar(); // set posisi awal
+        }
 
         // ---------- INTEGRASI DATA LIVE (Future-Ready) ----------
         // Contoh polling data live dari Firebase Realtime Database / REST API Rust (Axum).
