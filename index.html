@@ -1,253 +1,261 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Komunitas — Landing Page</title>
-  <meta name="description" content="Landing page komunitas">
-  
-  <!-- Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Poppins:wght@400;500;600&family=Pixelify+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-  
-  <!-- Lenis: smooth scroll library (sama seperti di GDGoC IPB) -->
-  <script src="https://unpkg.com/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
-  
-  <link rel="stylesheet" href="css/style.css?v=2">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EWS Banjir Kali Piring | Madiun</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css?v=13">
+    <style>
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .animate-marquee {
+            display: inline-block;
+            animation: marquee 20s linear infinite;
+        }
+        .animate-marquee:hover {
+            animation-play-state: paused;
+        }
+        .neo-shadow {
+            box-shadow: 4px 4px 0px #0f172a;
+        }
+        .neo-shadow-hover:hover {
+            box-shadow: 2px 2px 0px #0f172a;
+            transform: translate(2px, 2px);
+        }
+    </style>
+    <script>
+        tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'], display: ['Space Grotesk', 'sans-serif'] } } } }
+    </script>
 </head>
-<body>
-  <!-- ===== LOADING SCREEN ===== -->
-  <div id="loader">
-    <div class="loader-content">
-      <div class="loader-logo">LOGO</div>
-      <div class="loader-progress">
-        <div class="loader-bar"></div>
-      </div>
-    </div>
-  </div>
+<body class="bg-gray-50 text-gray-900 font-sans selection:bg-gray-200">
 
-  <!-- ===== NAVIGATION ===== -->
-  <header class="nav" id="nav">
-    <div class="nav-inner">
-      <a href="#" class="nav-logo">LOGO</a>
-      <button class="nav-toggle" aria-label="Buka menu">
-        <span></span>
-        <span></span>
-        <span></span>
-      </button>
-      <nav class="nav-menu">
-        <a href="#tentang">Tentang</a>
-        <a href="#misi">Misi</a>
-        <a href="#program">Program</a>
-        <a href="#jadwal">Jadwal</a>
-        <a href="#bergabung">Bergabung</a>
-        <a href="#" class="nav-cta">Gabung Discord</a>
-      </nav>
-    </div>
-  </header>
+    <!-- Sticky Navbar -->
+    <nav class="fixed w-full z-50 bg-white/95 backdrop-blur-sm border-b-2 border-gray-900 p-4">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-gray-900 border-2 border-gray-900 flex items-center justify-center font-bold text-white">E</div>
+                <span class="font-display font-bold text-xl tracking-tight">EWS KALI PIRING</span>
+            </div>
+            <div class="hidden md:flex gap-6 font-semibold">
+                <a href="#tentang" class="hover:underline">TENTANG</a>
+                <a href="#tiga-pilar" class="hover:underline">CARA KERJA</a>
+                <a href="#pilih-jalur" class="hover:underline">PILIH JALUR</a>
+                <a href="#simulasi" class="hover:underline">SIMULASI</a>
+            </div>
+            <a href="#simulasi" class="bg-gray-900 text-white px-5 py-2 border-2 border-gray-900 font-bold neo-shadow neo-shadow-hover transition-all uppercase text-sm tracking-wider">CEK STATUS</a>
+        </div>
+    </nav>
 
-<!-- ===== SCROLL CAR TRACK (absolute di document, child langsung dari body) ===== -->
-<div class="scroll-track" aria-hidden="true">
-  <svg class="scroll-track-svg" width="100%" height="100%">
-    <!-- Garis aspal yang melengkung (S-curve) -->
-    <path class="scroll-track-line" fill="none" stroke="var(--card-border)" stroke-width="6" stroke-linecap="round" stroke-dasharray="8 8" />
-  </svg>
-  <div class="scroll-car" id="scrollCar">
-    <div class="car-body">
-      <div class="car-window"></div>
+    <!-- Running Ticker Status -->
+    <div class="fixed top-[74px] w-full z-40 bg-gray-900 text-white overflow-hidden py-1 border-b-2 border-gray-900">
+        <div class="whitespace-nowrap animate-marquee font-display py-1">
+            <span class="mx-4">STATUS: AMAN • KETINGGIAN AIR: 45 CM • CURAH HUJAN: RINGAN • BMKG MADIUN: BERAWAN • LOKASI: POS PANTAU KALI PIRING</span>
+            <span class="mx-4">STATUS: AMAN • KETINGGIAN AIR: 45 CM • CURAH HUJAN: RINGAN • BMKG MADIUN: BERAWAN • LOKASI: POS PANTAU KALI PIRING</span>
+        </div>
     </div>
-    <div class="car-wheel front"></div>
-    <div class="car-wheel back"></div>
-  </div>
-</div>
 
-  <!-- ===== HERO ===== -->
-  <section class="hero">
-    <div class="hero-content">
-      <p class="hero-tag">KOMUNITAS MAHASISWA</p>
-      <h1 class="hero-title">Belajar bareng<br><span>Komunitas Kamu</span></h1>
-      <p class="hero-sub">Kumpulan mahasiswa untuk belajar coding, desain, dan teknologi lewat sesi praktik, proyek tim, dan diskusi bersama mentor.</p>
-      <div class="hero-actions">
-        <a href="#bergabung" class="btn btn-primary">Cara Bergabung</a>
-        <a href="#program" class="btn btn-ghost">Lihat Program</a>
-      </div>
-    </div>
-    <div class="hero-art">
-      <div class="hero-art-placeholder">
-        <div class="cloud"></div>
-        <div class="cloud"></div>
-        <div class="cloud"></div>
-        <div class="campus-building">
-          <div class="window"></div>
-          <div class="window"></div>
-          <div class="window"></div>
-          <div class="window"></div>
-          <div class="window"></div>
-          <div class="window"></div>
-          <div class="window"></div>
-          <div class="window"></div>
-          <div class="window"></div>
-          <div class="door"></div>
+    <!-- Scroll Track & Car Animation -->
+    <div class="scroll-track" aria-hidden="true">
+        <svg class="scroll-track-svg" width="100%" height="100%">
+            <path class="scroll-track-line" fill="none" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 8" />
+        </svg>
+        <div class="scroll-car" id="scrollCar">
+            <div class="car-body"></div>
+            <div class="car-wheel front"></div>
+            <div class="car-wheel back"></div>
         </div>
-        <div class="tree"></div>
-        <div class="tree"></div>
-      </div>
     </div>
-  </section>
 
-  <!-- ===== TENTANG / KENALAN ===== -->
-  <section class="chapter" id="tentang">
-    <div class="chapter-content">
-      <p class="chapter-number">01</p>
-      <h2 class="chapter-title">Kenalan dengan Kami</h2>
-      <p class="chapter-desc">
-        Komunitas ini berdiri untuk mewadahi mahasiswa yang ingin belajar bersama.
-        Kami percaya belajar paling efektif saat dilakukan bareng-bareng.
-      </p>
-      <div class="about-grid">
-        <div class="about-card">
-          <h3>Pelajari</h3>
-          <p>Sesi belajar bersama, kelas interaktif, dan pendampingan mentor untuk topik coding dan teknologi.</p>
-        </div>
-        <div class="about-card">
-          <h3>Praktik</h3>
-          <p>Proyek tim nyata dengan deadline, dari ide sampai rilis. Bangun portofolio bareng.</p>
-        </div>
-        <div class="about-card">
-          <h3>Kompetisi</h3>
-          <p>Ikut kompetisi internal dan eksternal. Asah skill sambil berburu prestasi.</p>
-        </div>
-      </div>
-    </div>
-  </section>
+    <!-- Hero Section: Diorama 3D Fullscreen, Teks di Kiri Saja -->
+    <section class="relative w-full min-h-[100vh] flex items-center border-b-2 border-gray-900 overflow-hidden bg-[#fdf7ec]">
+        <!-- Diorama 3D sebagai Background Penuh -->
+        <canvas id="diorama-canvas" class="absolute inset-0 w-full h-full block z-0"></canvas>
 
-  <!-- ===== MISI ===== -->
-  <section class="chapter chapter-alt" id="misi">
-    <div class="chapter-content">
-      <p class="chapter-number">02</p>
-      <h2 class="chapter-title">Tiga Misi, Satu Perjalanan</h2>
-      <p class="chapter-desc">Apa yang kami kejar selama satu tahun ke depan.</p>
-      <div class="misi-grid">
-        <div class="misi-card">
-          <span class="misi-icon">📚</span>
-          <h3>Mengajar & Belajar</h3>
-          <p>Ruang aman untuk ngulik teknologi baru bareng, dari nol sampai mahir.</p>
+        <!-- Elemen Tersebar: Judul & Tagline (Kiri) -->
+        <div class="absolute left-6 md:left-12 top-[50%] -translate-y-1/2 z-10 pointer-events-none max-w-md">
+            <h1 class="font-display text-5xl md:text-6xl font-bold mb-6 uppercase tracking-tighter text-gray-900 leading-tight mix-blend-multiply">Pantau Kali Piring Lebih Cepat.</h1>
+            <div class="text-lg md:text-xl font-medium leading-relaxed bg-white/50 backdrop-blur-sm p-4 border-l-4 border-gray-900 inline-block">
+                Peringatan dini luapan air sungai berbasis sensor IoT dan notifikasi real-time.
+            </div>
         </div>
-        <div class="misi-card">
-          <span class="misi-icon">🤝</span>
-          <h3>Menjembatani</h3>
-          <p>Menyambungkan anggota dengan mentor, industri, dan peluang kolaborasi.</p>
-        </div>
-        <div class="misi-card">
-          <span class="misi-icon">🚀</span>
-          <h3>Memacu</h3>
-          <p>Mendorong anggota untuk konsisten, berani mencoba, dan berdampak.</p>
-        </div>
-      </div>
-    </div>
-  </section>
 
-  <!-- ===== PROGRAM ===== -->
-  <section class="chapter" id="program">
-    <div class="chapter-content">
-      <p class="chapter-number">03</p>
-      <h2 class="chapter-title">Pilih Jalurmu</h2>
-      <p class="chapter-desc">Mau belajar, bikin, atau ikut kompetisi? Semua ada di sini.</p>
-      <div class="program-tabs">
-        <div class="tab-group">
-          <button class="tab-btn active" data-tab="belajar">Belajar</button>
-          <button class="tab-btn" data-tab="bikin">Bikin</button>
-          <button class="tab-btn" data-tab="kompetisi">Kompetisi</button>
+        <!-- Elemen Tersebar: Status Air & CTA (Kanan) -->
+        <div class="absolute right-6 md:right-12 bottom-10 md:bottom-20 z-10 pointer-events-none flex flex-col items-end gap-6">
+            <!-- Status Badge -->
+            <div class="bg-white border-4 border-gray-900 p-5 md:p-6 neo-shadow flex items-center gap-4">
+                <div class="text-right">
+                    <div class="text-[10px] uppercase font-bold text-gray-400 mb-1">Tinggi Muka Air</div>
+                    <div id="hero-height" class="text-3xl md:text-5xl font-bold font-display">45 CM</div>
+                </div>
+                <div id="hero-status" class="bg-emerald-500 text-white font-bold px-4 py-2 md:px-5 md:py-3 border-2 border-gray-900 text-xs uppercase">Aman</div>
+            </div>
+            <!-- CTA Button -->
+            <a href="#simulasi" class="bg-gray-900 text-white border-4 border-gray-900 px-6 md:px-10 py-3 md:py-5 font-bold neo-shadow pointer-events-auto uppercase tracking-widest text-sm md:text-base">Coba Simulasi</a>
         </div>
-        <div class="tab-panel active" data-panel="belajar">
-          <h3>Kelas & Workshop</h3>
-          <ul class="program-list">
-            <li>Web Development Dasar</li>
-            <li>Dasar AI & Machine Learning</li>
-            <li>UI/UX Design Fundamentals</li>
-            <li>Cloud & DevOps</li>
-          </ul>
+
+        <!-- Elemen Tersebar: Label Tambahan (Kiri Bawah) -->
+        <div class="absolute left-6 md:left-12 bottom-10 md:bottom-20 z-10 pointer-events-none">
+            <span class="text-xs font-bold uppercase tracking-widest bg-amber-400 text-gray-900 px-4 py-2 border-2 border-gray-900 inline-block neo-shadow">Bermula dari Luapan Kali Piring</span>
         </div>
-        <div class="tab-panel" data-panel="bikin">
-          <h3>Proyek & Build</h3>
-          <ul class="program-list">
-            <li>Hackathon Internal</li>
-            <li>Proyek Tim 4-6 orang</li>
-            <li>Mentoring 1-on-1</li>
-            <li>Portfolio Review</li>
-          </ul>
+
+        <!-- Elemen Tersebar: Petunjuk Scroll (Bawah Tengah) -->
+        <div class="absolute bottom-4 md:bottom-6 left-1/2 -translate-x-1/2 z-10 pointer-events-none flex flex-col items-center gap-2">
+            <div class="w-[2px] h-6 md:h-8 bg-gray-400 animate-pulse"></div>
+            <span class="text-[10px] uppercase font-bold text-gray-500">Gulir untuk Menjelajah</span>
         </div>
-        <div class="tab-panel" data-panel="kompetisi">
-          <h3>Tech League & Kompetisi</h3>
-          <ul class="program-list">
-            <li>Tech League (turnamen internal)</li>
-            <li>Pendampingan kompetisi eksternal</li>
-            <li>Apresiasi prestasi</li>
-            <li>Sharing session pemenang</li>
-          </ul>
+    </section>
+
+    <!-- Main Content -->
+    <main class="px-6 max-w-6xl mx-auto relative z-10 pt-16">
+        <!-- Section 01: Kenalan -->
+        <section id="tentang" class="mb-32">
+            <h2 class="font-display text-4xl font-bold mb-10 uppercase">01 · Kenalan</h2>
+            <p class="text-xl text-gray-600 mb-12 max-w-3xl leading-relaxed">Sistem ini dirancang untuk memberikan informasi ketinggian air sungai Kali Piring secara instan kepada masyarakat Madiun guna meminimalisir risiko banjir.</p>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-emerald-100 border-2 border-gray-900 p-8 neo-shadow">
+                    <div class="font-display text-2xl font-bold mb-4 text-emerald-800 uppercase">Aman</div>
+                    <div class="text-sm font-semibold mb-2 uppercase">Tinggi: &lt; 100 CM</div>
+                    <p class="text-gray-600">Aliran sungai dalam batas normal dan tidak berisiko banjir.</p>
+                </div>
+                <div class="bg-amber-100 border-2 border-gray-900 p-8 neo-shadow">
+                    <div class="font-display text-2xl font-bold mb-4 text-amber-700 uppercase">Waspada</div>
+                    <div class="text-sm font-semibold mb-2 uppercase">Tinggi: 100-180 CM</div>
+                    <p class="text-gray-600">Ketinggian air meningkat. Warga diminta bersiap dan memantau update.</p>
+                </div>
+                <div class="bg-red-100 border-2 border-gray-900 p-8 neo-shadow">
+                    <div class="font-display text-2xl font-bold mb-4 text-red-700 uppercase">Bahaya</div>
+                    <div class="text-sm font-semibold mb-2 uppercase">Tinggi: &gt; 180 CM</div>
+                    <p class="text-gray-600">Risiko banjir sangat tinggi. Segera lakukan evakuasi ke tempat aman.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 02: Tiga Pilar -->
+        <section id="tiga-pilar" class="mb-32">
+            <h2 class="font-display text-4xl font-bold mb-10 uppercase">02 · Tiga Pilar</h2>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-white border-2 border-gray-900 p-8 neo-shadow relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 p-4 font-display text-5xl opacity-10 group-hover:opacity-20 transition-opacity">01</div>
+                    <h4 class="font-bold text-xl mb-4 font-display uppercase">IoT ESP32</h4>
+                    <p class="text-gray-600">Sensor membaca ketinggian air di lapangan secara kontinu dan mengirimkan data secara real-time.</p>
+                </div>
+                <div class="bg-white border-2 border-gray-900 p-8 neo-shadow relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 p-4 font-display text-5xl opacity-10 group-hover:opacity-20 transition-opacity">02</div>
+                    <h4 class="font-bold text-xl mb-4 font-display uppercase">Rust Backend</h4>
+                    <p class="text-gray-600">Server Axum memproses data sensor dan mengintegrasikan prakiraan cuaca dari BMKG Madiun.</p>
+                </div>
+                <div class="bg-white border-2 border-gray-900 p-8 neo-shadow relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 p-4 font-display text-5xl opacity-10 group-hover:opacity-20 transition-opacity">03</div>
+                    <h4 class="font-bold text-xl mb-4 font-display uppercase">Mobile Flutter</h4>
+                    <p class="text-gray-600">Data dikirim via Firebase Realtime Database dan memicu notifikasi instan ke aplikasi warga.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 03: Pilih Jalur -->
+        <section id="pilih-jalur" class="mb-32">
+            <h2 class="font-display text-4xl font-bold mb-10 uppercase">03 · Pilih Jalurmu</h2>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="border-2 border-gray-900 p-8 bg-gray-900 text-white neo-shadow neo-shadow-hover transition-all cursor-pointer">
+                    <h4 class="font-bold text-xl mb-4 font-display uppercase">Warga</h4>
+                    <p class="text-gray-400 text-sm mb-6">Akses notifikasi dan status banjir langsung di genggaman Anda via aplikasi Flutter.</p>
+                    <span class="font-bold underline uppercase">Buka Aplikasi &rarr;</span>
+                </div>
+                <div class="border-2 border-gray-900 p-8 bg-white neo-shadow neo-shadow-hover transition-all cursor-pointer text-gray-900">
+                    <h4 class="font-bold text-xl mb-4 font-display uppercase">Pemantau</h4>
+                    <p class="text-gray-600 text-sm mb-6">Dashboard monitoring lengkap dengan riwayat data dan analisis spasial.</p>
+                    <span class="font-bold underline uppercase">Buka Dashboard &rarr;</span>
+                </div>
+                <div class="border-2 border-gray-900 p-8 bg-gray-100 text-gray-900 neo-shadow neo-shadow-hover transition-all cursor-pointer">
+                    <h4 class="font-bold text-xl mb-4 font-display uppercase">Developer</h4>
+                    <p class="text-gray-600 text-sm mb-6">Dokumentasi teknis API, skema IoT ESP32, dan struktur database Firebase.</p>
+                    <span class="font-bold underline uppercase">Baca Dokumentasi &rarr;</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 04: Simulasi -->
+        <section id="simulasi" class="mb-32 bg-gray-900 text-white p-12 border-2 border-gray-900 neo-shadow relative overflow-hidden">
+            <div class="relative z-10">
+                <h2 class="font-display text-4xl font-bold mb-4 uppercase">04 · Simulasi Ketinggian</h2>
+                <p class="text-gray-400 mb-12 max-w-2xl">Geser slider untuk mensimulasikan kenaikan air dan melihat bagaimana sistem bereaksi.</p>
+                
+                <div class="mb-12">
+                    <label class="block mb-6 font-display text-xl font-bold uppercase">Ketinggian Air: <span id="slider-val" class="text-blue-400">45</span> CM</label>
+                    <input type="range" min="0" max="250" value="45" id="water-slider" 
+                        class="w-full h-4 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-blue-500">
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-12">
+                    <div class="bg-gray-800 p-8 border-2 border-gray-700">
+                        <h4 class="font-bold mb-4 uppercase text-gray-500 text-xs tracking-widest">Status Sistem</h4>
+                        <div id="sim-badge" class="inline-block px-6 py-2 font-bold bg-emerald-500 text-white border-2 border-gray-900 mb-6 uppercase">Aman</div>
+                        <p id="sim-desc" class="text-gray-300">Sistem mendeteksi kondisi aman. Tidak ada risiko luapan air saat ini.</p>
+                    </div>
+                    <div class="bg-gray-800 p-8 border-2 border-gray-700">
+                        <h4 class="font-bold mb-4 uppercase text-gray-500 text-xs tracking-widest">Rekomendasi Tindakan</h4>
+                        <p id="tindakan-warga" class="text-gray-100 text-lg leading-relaxed">Kondisi normal. Warga tetap beraktivitas seperti biasa namun tetap memantau informasi cuaca.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-gray-100 py-16 border-t-2 border-gray-900 text-center relative z-10 px-6">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex items-center justify-center gap-2 mb-8">
+                <div class="w-8 h-8 bg-gray-900 border-2 border-gray-900 flex items-center justify-center font-bold text-white">E</div>
+                <span class="font-display font-bold text-xl tracking-tight uppercase">EWS KALI PIRING</span>
+            </div>
+            <p class="text-gray-500 max-w-xl mx-auto mb-10">Sistem Peringatan Dini Banjir Kabupaten Madiun. Dikembangkan menggunakan ESP32, Rust, Firebase, dan Flutter.</p>
+            <div class="text-xs font-bold text-gray-400 uppercase tracking-widest">Madiun, Jawa Timur &middot; 2026</div>
         </div>
-      </div>
-    </div>
-  </section>
+    </footer>
 
-  <!-- ===== JADWAL / TIMELINE ===== -->
-  <section class="chapter chapter-alt" id="jadwal">
-    <div class="chapter-content">
-      <p class="chapter-number">04</p>
-      <h2 class="chapter-title">Setahun Bersama Kami</h2>
-      <p class="chapter-desc">Jadwal besar setahun ke depan. Indikator hari ini akan otomatis update.</p>
-      <div class="timeline" id="timeline">
-        <!-- Diisi oleh JavaScript -->
-      </div>
-    </div>
-  </section>
+    <script src="js/three.min.js"></script>
+    <script src="js/app.js?v=13"></script>
+    <script src="js/diorama.js?v=5"></script>
+    <script>
+        const slider = document.getElementById('water-slider');
+        const sliderVal = document.getElementById('slider-val');
+        const simBadge = document.getElementById('sim-badge');
+        const simDesc = document.getElementById('sim-desc');
+        const tindakan = document.getElementById('tindakan-warga');
+        const heroHeight = document.getElementById('hero-height');
+        const heroStatus = document.getElementById('hero-status');
 
-  <!-- ===== MINI-GAME ===== -->
-  <section class="chapter" id="game">
-    <div class="chapter-content">
-      <p class="chapter-number">05</p>
-      <h2 class="chapter-title">Sedang Menyiapkan Dino…</h2>
-      <p class="chapter-desc">Sambil nunggu, main dulu! Lompat sebelum dino nabrak kaktus.</p>
-      <div class="game-wrapper">
-        <canvas id="gameCanvas" width="700" height="200"></canvas>
-        <p class="game-hint">Tekan <kbd>SPACE</kbd> atau tap untuk lompat. Skor: <span id="gameScore">0</span></p>
-      </div>
-    </div>
-  </section>
+        slider.addEventListener('input', (e) => {
+            const val = parseInt(e.target.value);
+            sliderVal.innerText = val;
+            heroHeight.innerText = `${val} CM`;
 
-  <!-- ===== CTA BERGABUNG ===== -->
-  <section class="chapter" id="bergabung">
-    <div class="chapter-content">
-      <p class="chapter-number">06</p>
-      <h2 class="chapter-title">Jadi Bagian dari Kami</h2>
-      <p class="chapter-desc">
-        Temukan teman belajar, ikuti kegiatan teknologi, dan kembangkan proyekmu bersama komunitas.
-      </p>
-      <div class="cta-box">
-        <a href="#" class="btn btn-primary btn-lg">Gabung Server Discord</a>
-        <form class="member-form" onsubmit="return false">
-          <input type="text" placeholder="Nama">
-          <input type="email" placeholder="Email">
-          <button type="submit">Daftar Member</button>
-        </form>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== FOOTER ===== -->
-  <footer class="footer">
-    <div class="footer-inner">
-      <div class="footer-links">
-        <a href="#">Instagram</a>
-        <a href="#">Discord</a>
-        <a href="#">Privasi</a>
-        <a href="#">Syarat Penggunaan</a>
-      </div>
-      <p class="footer-copy">© 2026 Komunitas. Semua hak dilindungi.</p>
-    </div>
-  </footer>
-
-  <script src="js/app.js?v=2"></script>
+            if(val < 100) {
+                simBadge.innerText = "Aman";
+                simBadge.className = "inline-block px-6 py-2 font-bold bg-emerald-500 text-white border-2 border-gray-900 mb-6 uppercase";
+                simDesc.innerText = "Sistem mendeteksi kondisi aman. Tidak ada risiko luapan air saat ini.";
+                tindakan.innerText = "Kondisi normal. Warga tetap beraktivitas seperti biasa namun tetap memantau informasi cuaca.";
+                heroStatus.innerText = "Aman";
+                heroStatus.className = "bg-emerald-500 text-white font-bold px-3 py-1.5 border-2 border-gray-900 text-xs uppercase";
+            } else if(val < 180) {
+                simBadge.innerText = "Waspada";
+                simBadge.className = "inline-block px-6 py-2 font-bold bg-amber-400 text-gray-900 border-2 border-gray-900 mb-6 uppercase";
+                simDesc.innerText = "Ketinggian air mencapai batas waspada. Risiko luapan mulai terdeteksi.";
+                tindakan.innerText = "Warga diminta mulai mengamankan barang-barangnya di tempat yang lebih tinggi.";
+                heroStatus.innerText = "Waspada";
+                heroStatus.className = "bg-amber-400 text-gray-900 font-bold px-3 py-1.5 border-2 border-gray-900 text-xs uppercase";
+            } else {
+                simBadge.innerText = "Bahaya";
+                simBadge.className = "inline-block px-6 py-2 font-bold bg-red-500 text-white border-2 border-gray-900 mb-6 uppercase";
+                simDesc.innerText = "Ketinggian air kritis! Air sungai kemungkinan besar telah meluap ke pemukiman.";
+                tindakan.innerText = "SEGERA EVAKUASI! Ikuti arahan petugas dan selamatkan keluarga Anda.";
+                heroStatus.innerText = "Bahaya";
+                heroStatus.className = "bg-red-500 text-white font-bold px-3 py-1.5 border-2 border-gray-900 text-xs uppercase";
+            }
+        });
+    </script>
 </body>
 </html>
