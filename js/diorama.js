@@ -9,8 +9,8 @@ function initDiorama() {
   scene.fog = new THREE.Fog(0xfdf7ec, 24, 44);
 
   const camera = new THREE.PerspectiveCamera(45, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
-  camera.position.set(0, 6, 14);
-  camera.lookAt(0, 1.5, 0);
+  camera.position.set(0, 5, 14);
+  camera.lookAt(0, 2.5, 0);
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -277,10 +277,10 @@ cloud(11, 6.2, -9.5, 0.8);
 
     // rotasi kamera halus mengikuti mouse
     const targetX = mouse.x * 1.5;
-    const targetY = 6 - mouse.y * 1.5;
+    const targetY = 5 - mouse.y * 1.5;
     camera.position.x += (targetX - camera.position.x) * 0.04;
     camera.position.y += (targetY - camera.position.y) * 0.04;
-    camera.lookAt(0, 1.5, 0);
+    camera.lookAt(0, 2.5, 0);
 
     renderer.render(scene, camera);
   }
