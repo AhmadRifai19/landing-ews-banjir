@@ -648,8 +648,8 @@
 
         // ---------- OVERLAY AWAL & GAME OVER ----------
         function overlay(title, lines, btnLabel, btnAction, accent) {
-            const w = canvas.clientWidth, h = canvas.clientHeight;
-            ctx.fillStyle = 'rgba(15,23,42,0.78)'; ctx.fillRect(0, 0, w, h);
+            const w = canvas.width / (window.devicePixelRatio || 1), h = canvas.height / (window.devicePixelRatio || 1);
+            ctx.fillStyle = 'rgba(15,23,42,0.85)'; ctx.fillRect(0, 0, w, h);
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             ctx.fillStyle = accent || '#fbbf24'; ctx.font = 'bold 26px monospace';
             ctx.fillText(title, w/2, h*0.30);
