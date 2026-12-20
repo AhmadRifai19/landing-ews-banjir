@@ -115,11 +115,14 @@ html, body {
 }
 
 /* ===== CUSTOM SCROLLBAR & ROAD SCROLLBAR EFFECT (mirip GDGoC IPB) ===== */
+/* Elemen dekoratif: garis "jalan" vertikal di sisi kiri & kanan,
+   dengan garis putus-putus di tengahnya — persis seperti referensi GDGoC IPB.
+   Elemen ini tidak menggantikan scrollbar native; ia berada di atas konten. */
+
 .road-visual {
     position: fixed;
-    right: 24px;
     top: 0;
-    width: 20px;
+    width: 28px;          /* lebar road, seperti var(--road):28px di GDGoC */
     height: 100vh;
     z-index: 45;
     pointer-events: none;
@@ -128,25 +131,40 @@ html, body {
     align-items: center;
 }
 
+.road-visual-left  { left:  12px; }
+.road-visual-right { right: 12px; }
+
+/* Garis "jalan": fill abu-abu + border ink 1px + garis putus-putus di tengah
+   (diambil dari .road-side di GDGoC IPB) */
 .road-line {
     position: absolute;
     top: 0;
     bottom: 0;
-    width: 4px;
-    background: #e2e8f0;
-    border-left: 1px dashed #0f172a;
-    border-right: 1px dashed #0f172a;
+    width: 100%;
+    background-color: #c9cfd2;
+    border-inline: 1px solid #172d43;
+    /* Garis putus-putus di tengah: white dashes di atas fill abu-abu */
+    background-image: repeating-linear-gradient(
+        to bottom,
+        #f8fafc 0 16px,
+        transparent 16px 32px
+    );
+    background-size: 4px 100%;
+    background-position: 50% 0;
+    background-repeat: no-repeat;
 }
 
+/* Mobil kecil yang bergerak mengikuti scroll progress */
 .road-car {
     position: absolute;
-    left: -12px;
+    top: 0;               /* di-set via JS: transform translateY */
+    left: 50%;
+    transform: translate(-50%, 0);
     width: 28px;
     height: 16px;
     background: #2563eb;
     border: 2px solid #0f172a;
     will-change: transform;
-    transform: translateY(0);
 }
 .road-car-body {
     position: absolute;
@@ -166,15 +184,9 @@ html, body {
 .road-car-wheel.front { left: 3px; }
 .road-car-wheel.back { right: 3px; }
 
-.road-marker {
-    position: absolute;
-    bottom: 12px;
-    width: 16px;
-    height: 16px;
-    color: #0f172a;
-}
+/* Mobile: sembunyikan road-visual agar tidak membuat halaman sempit */
 @media (max-width: 768px) {
-    .road-visual { display: none; } /* Sembunyikan di mobile agar tidak sempit */
+    .road-visual { display: none; }
 }
 /* Firefox */
 html {
