@@ -56,3 +56,13 @@ body {
 
 .car-wheel.front { left: 4px; }
 .car-wheel.back { right: 4px; }
+
+/* ===== WATER SLIDER (progress bar ketinggian air) ===== */
+#water-bar {
+    transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+/* ===== SIMULASI: warna bar berdasarkan level aman/waspada/bahaya ===== */
+.water-bar-aman { background-color: #10b981; }   /* emerald-500 */
+.water-bar-waspada { background-color: #f59e0b; } /* amber-400/500 */
+.water-bar-bahaya { background-color: #ef4444; }  /* red-500 */

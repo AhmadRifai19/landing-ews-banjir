@@ -6,7 +6,7 @@
     <title>EWS Banjir Kali Piring | Madiun</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css?v=13">
+    <link rel="stylesheet" href="css/style.css?v=14">
     <style>
         @keyframes marquee {
             0% { transform: translateX(0); }
@@ -53,8 +53,8 @@
     <!-- Running Ticker Status -->
     <div class="fixed top-[53px] w-full z-40 bg-gray-900 text-white overflow-hidden py-0.5 border-b-2 border-gray-900 text-xs">
         <div class="whitespace-nowrap animate-marquee font-display py-0.5">
-            <span class="mx-4">STATUS: AMAN • KETINGGIAN AIR: 45 CM • CURAH HUJAN: RINGAN • BMKG MADIUN: BERAWAN • LOKASI: POS PANTAU KALI PIRING</span>
-            <span class="mx-4">STATUS: AMAN • KETINGGIAN AIR: 45 CM • CURAH HUJAN: RINGAN • BMKG MADIUN: BERAWAN • LOKASI: POS PANTAU KALI PIRING</span>
+            <span class="ticker-phrase mx-4">STATUS: <span id="ticker-status">AMAN</span> • KETINGGIAN AIR: <span id="ticker-height">45</span> CM • CURAH HUJAN: RINGAN • BMKG MADIUN: BERAWAN • LOKASI: POS PANTAU KALI PIRING</span>
+            <span class="ticker-phrase mx-4">STATUS: <span id="ticker-status-2">AMAN</span> • KETINGGIAN AIR: <span id="ticker-height-2">45</span> CM • CURAH HUJAN: RINGAN • BMKG MADIUN: BERAWAN • LOKASI: POS PANTAU KALI PIRING</span>
         </div>
     </div>
 
@@ -131,93 +131,133 @@
 
     <!-- Main Content -->
     <main class="px-6 max-w-6xl mx-auto relative z-10 pt-16">
-        <!-- Section 01: Kenalan -->
+        <!-- Section 01: Kenalan (Tentang & Indikator Siaga) -->
         <section id="tentang" class="mb-32">
-            <h2 class="font-display text-4xl font-bold mb-10 uppercase">01 · Kenalan</h2>
-            <p class="text-xl text-gray-600 mb-12 max-w-3xl leading-relaxed">Sistem ini dirancang untuk memberikan informasi ketinggian air sungai Kali Piring secara instan kepada masyarakat Madiun guna meminimalisir risiko banjir.</p>
+            <span class="inline-block bg-blue-600 text-white border-2 border-slate-900 neo-shadow font-bold text-xs md:text-sm uppercase tracking-wider px-4 py-1.5 mb-6">01 • Kenalan</span>
+            <h2 class="font-display text-3xl md:text-4xl font-bold mb-6 uppercase tracking-tight">Kenapa Kali Piring Perlu Dipantau?</h2>
+            <p class="text-lg md:text-xl text-gray-600 mb-12 max-w-3xl leading-relaxed">Aliran Kali Piring yang melintasi area permukiman Madiun bisa naik dengan cepat saat hujan deras di hulu. Sistem ini hadir untuk mengubah data sensor lapangan menjadi peringatan dini yang langsung sampai ke ponsel warga—sebelum air meluap ke jalan dan rumah.</p>
             <div class="grid md:grid-cols-3 gap-8">
-                <div class="bg-emerald-100 border-2 border-gray-900 p-8 neo-shadow">
+                <!-- AMAN (hijau) -->
+                <div class="relative bg-emerald-100 border-2 border-slate-900 p-8 neo-shadow">
+                    <div class="absolute top-0 right-0 w-6 h-6 bg-emerald-500 border-2 border-slate-900"></div>
                     <div class="font-display text-2xl font-bold mb-4 text-emerald-800 uppercase">Aman</div>
-                    <div class="text-sm font-semibold mb-2 uppercase">Tinggi: &lt; 100 CM</div>
-                    <p class="text-gray-600">Aliran sungai dalam batas normal dan tidak berisiko banjir.</p>
+                    <div class="text-sm font-semibold mb-4 uppercase">Ketinggian: &lt; 100 CM</div>
+                    <div class="text-sm mb-2"><span class="font-bold">Kondisi:</span> Aliran sungai normal dan lancar.</div>
+                    <div class="text-sm text-gray-600"><span class="font-bold">Tindakan:</span> Tidak perlu evakuasi. Aktivitas harian berjalan seperti biasa.</div>
                 </div>
-                <div class="bg-amber-100 border-2 border-gray-900 p-8 neo-shadow">
+                <!-- WASPADA (kuning/amber) -->
+                <div class="relative bg-amber-100 border-2 border-slate-900 p-8 neo-shadow">
+                    <div class="absolute top-0 right-0 w-6 h-6 bg-amber-400 border-2 border-slate-900"></div>
                     <div class="font-display text-2xl font-bold mb-4 text-amber-700 uppercase">Waspada</div>
-                    <div class="text-sm font-semibold mb-2 uppercase">Tinggi: 100-180 CM</div>
-                    <p class="text-gray-600">Ketinggian air meningkat. Warga diminta bersiap dan memantau update.</p>
+                    <div class="text-sm font-semibold mb-4 uppercase">Ketinggian: 100–180 CM</div>
+                    <div class="text-sm mb-2"><span class="font-bold">Kondisi:</span> Debit air mulai naik signifikan.</div>
+                    <div class="text-sm text-gray-600"><span class="font-bold">Tindakan:</span> Pantau notifikasi aplikasi, pindahkan barang elektronik &amp; dokumen penting ke tempat lebih tinggi.</div>
                 </div>
-                <div class="bg-red-100 border-2 border-gray-900 p-8 neo-shadow">
+                <!-- BAHAYA (merah) -->
+                <div class="relative bg-red-100 border-2 border-slate-900 p-8 neo-shadow">
+                    <div class="absolute top-0 right-0 w-6 h-6 bg-red-500 border-2 border-slate-900"></div>
                     <div class="font-display text-2xl font-bold mb-4 text-red-700 uppercase">Bahaya</div>
-                    <div class="text-sm font-semibold mb-2 uppercase">Tinggi: &gt; 180 CM</div>
-                    <p class="text-gray-600">Risiko banjir sangat tinggi. Segera lakukan evakuasi ke tempat aman.</p>
+                    <div class="text-sm font-semibold mb-4 uppercase">Ketinggian: &gt; 180 CM</div>
+                    <div class="text-sm mb-2"><span class="font-bold">Kondisi:</span> Air mendekati batas tanggul dan berpotensi meluap.</div>
+                    <div class="text-sm text-gray-600"><span class="font-bold">Tindakan:</span> Matikan aliran listrik bila perlu dan segera menuju titik evakuasi terdekat.</div>
                 </div>
             </div>
+            <p class="mt-8 text-sm text-gray-500 max-w-4xl leading-relaxed">Info: Batas ketinggian air diukur dari permukaan dasar sungai di Pos Pantau Kali Piring (sekitar jembatan Jl. Rd. Sutomo) dan diperbarui secara berkala bersama data cuaca BMKG.</p>
         </section>
 
-        <!-- Section 02: Tiga Pilar -->
+        <!-- Section 02: Tiga Pilar (Cara Kerja / Arsitektur Sistem) -->
         <section id="tiga-pilar" class="mb-32">
-            <h2 class="font-display text-4xl font-bold mb-10 uppercase">02 · Tiga Pilar</h2>
+            <span class="inline-block bg-blue-600 text-white border-2 border-slate-900 neo-shadow font-bold text-xs md:text-sm uppercase tracking-wider px-4 py-1.5 mb-6">02 • Tiga Pilar</span>
+            <h2 class="font-display text-3xl md:text-4xl font-bold mb-10 uppercase tracking-tight">Satu Aliran, Tiga Lapisan Sistem</h2>
             <div class="grid md:grid-cols-3 gap-8">
-                <div class="bg-white border-2 border-gray-900 p-8 neo-shadow relative overflow-hidden group">
-                    <div class="absolute top-0 right-0 p-4 font-display text-5xl opacity-10 group-hover:opacity-20 transition-opacity">01</div>
-                    <h4 class="font-bold text-xl mb-4 font-display uppercase">IoT ESP32</h4>
-                    <p class="text-gray-600">Sensor membaca ketinggian air di lapangan secara kontinu dan mengirimkan data secara real-time.</p>
+                <!-- Pilar 01 -->
+                <div class="relative bg-white border-2 border-slate-900 p-8 neo-shadow">
+                    <div class="font-display text-xs font-bold uppercase tracking-wider text-blue-600 mb-2">Pilar 01</div>
+                    <h4 class="font-bold text-xl mb-4 font-display uppercase">Deteksi Real-Time</h4>
+                    <p class="text-gray-600 text-sm mb-2"><span class="font-bold">IoT &amp; Sensor</span> — ESP32 membaca ketinggian air dan kondisi lingkungan di titik pantau Kali Piring secara kontinu.</p>
                 </div>
-                <div class="bg-white border-2 border-gray-900 p-8 neo-shadow relative overflow-hidden group">
-                    <div class="absolute top-0 right-0 p-4 font-display text-5xl opacity-10 group-hover:opacity-20 transition-opacity">02</div>
-                    <h4 class="font-bold text-xl mb-4 font-display uppercase">Rust Backend</h4>
-                    <p class="text-gray-600">Server Axum memproses data sensor dan mengintegrasikan prakiraan cuaca dari BMKG Madiun.</p>
+                <!-- Pilar 02 -->
+                <div class="relative bg-white border-2 border-slate-900 p-8 neo-shadow">
+                    <div class="font-display text-xs font-bold uppercase tracking-wider text-blue-600 mb-2">Pilar 02</div>
+                    <h4 class="font-bold text-xl mb-4 font-display uppercase">Analisis Cerdas</h4>
+                    <p class="text-gray-600 text-sm mb-2"><span class="font-bold">Backend &amp; BMKG</span> — Server Rust (Axum &amp; Tokio) memproses data sensor dan menggabungkannya dengan prakiraan cuaca BMKG untuk menilai risiko luapan.</p>
                 </div>
-                <div class="bg-white border-2 border-gray-900 p-8 neo-shadow relative overflow-hidden group">
-                    <div class="absolute top-0 right-0 p-4 font-display text-5xl opacity-10 group-hover:opacity-20 transition-opacity">03</div>
-                    <h4 class="font-bold text-xl mb-4 font-display uppercase">Mobile Flutter</h4>
-                    <p class="text-gray-600">Data dikirim via Firebase Realtime Database dan memicu notifikasi instan ke aplikasi warga.</p>
+                <!-- Pilar 03 -->
+                <div class="relative bg-white border-2 border-slate-900 p-8 neo-shadow">
+                    <div class="font-display text-xs font-bold uppercase tracking-wider text-blue-600 mb-2">Pilar 03</div>
+                    <h4 class="font-bold text-xl mb-4 font-display uppercase">Notifikasi Warga</h4>
+                    <p class="text-gray-600 text-sm mb-2"><span class="font-bold">Firebase &amp; Mobile</span> — Status disimpan di Firebase Realtime Database dan langsung dikirimkan ke aplikasi Flutter warga tanpa jeda panjang.</p>
                 </div>
             </div>
         </section>
 
-        <!-- Section 03: Pilih Jalur -->
+        <!-- Section 03: Pilih Jalurmu (Level 01–03) -->
         <section id="pilih-jalur" class="mb-32">
-            <h2 class="font-display text-4xl font-bold mb-10 uppercase">03 · Pilih Jalurmu</h2>
+            <span class="inline-block bg-blue-600 text-white border-2 border-slate-900 neo-shadow font-bold text-xs md:text-sm uppercase tracking-wider px-4 py-1.5 mb-6">03 • Pilih Jalurmu</span>
+            <h2 class="font-display text-3xl md:text-4xl font-bold mb-10 uppercase tracking-tight">Akses Sesuai Kebutuhanmu</h2>
             <div class="grid md:grid-cols-3 gap-8">
-                <div class="border-2 border-gray-900 p-8 bg-gray-900 text-white neo-shadow neo-shadow-hover transition-all cursor-pointer">
-                    <h4 class="font-bold text-xl mb-4 font-display uppercase">Warga</h4>
-                    <p class="text-gray-400 text-sm mb-6">Akses notifikasi dan status banjir langsung di genggaman Anda via aplikasi Flutter.</p>
-                    <span class="font-bold underline uppercase">Buka Aplikasi &rarr;</span>
-                </div>
-                <div class="border-2 border-gray-900 p-8 bg-white neo-shadow neo-shadow-hover transition-all cursor-pointer text-gray-900">
-                    <h4 class="font-bold text-xl mb-4 font-display uppercase">Pemantau</h4>
-                    <p class="text-gray-600 text-sm mb-6">Dashboard monitoring lengkap dengan riwayat data dan analisis spasial.</p>
-                    <span class="font-bold underline uppercase">Buka Dashboard &rarr;</span>
-                </div>
-                <div class="border-2 border-gray-900 p-8 bg-gray-100 text-gray-900 neo-shadow neo-shadow-hover transition-all cursor-pointer">
-                    <h4 class="font-bold text-xl mb-4 font-display uppercase">Developer</h4>
-                    <p class="text-gray-600 text-sm mb-6">Dokumentasi teknis API, skema IoT ESP32, dan struktur database Firebase.</p>
-                    <span class="font-bold underline uppercase">Baca Dokumentasi &rarr;</span>
-                </div>
+                <!-- Level 01: Warga -->
+                <a href="#" class="block border-2 border-slate-900 p-8 bg-slate-900 text-white neo-shadow neo-shadow-hover transition-all cursor-pointer group">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Level 01</span>
+                        <span class="text-lg font-bold uppercase">Warga</span>
+                    </div>
+                    <h4 class="font-bold text-xl mb-2 font-display uppercase">Aplikasi Mobile Flutter</h4>
+                    <p class="text-gray-400 text-sm mb-6">Pantau ketinggian air harian, aktifkan peringatan dini di HP, dan lihat panduan evakuasi.</p>
+                    <span class="font-bold underline uppercase text-sm text-blue-300 group-hover:text-blue-400">Lihat Aplikasi →</span>
+                </a>
+                <!-- Level 02: Pemantau -->
+                <a href="#" class="block border-2 border-slate-900 p-8 bg-white neo-shadow neo-shadow-hover transition-all cursor-pointer group">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Level 02</span>
+                        <span class="text-lg font-bold uppercase">Pemantau</span>
+                    </div>
+                    <h4 class="font-bold text-xl mb-2 font-display uppercase">Dashboard Monitoring</h4>
+                    <p class="text-gray-600 text-sm mb-6">Pantau grafik tren kenaikan air, riwayat peringatan, dan status aktif sensor di lapangan.</p>
+                    <span class="font-bold underline uppercase text-sm text-blue-600 group-hover:text-blue-700">Buka Dashboard →</span>
+                </a>
+                <!-- Level 03: Developer -->
+                <a href="#" class="block border-2 border-slate-900 p-8 bg-blue-50 text-slate-900 neo-shadow neo-shadow-hover transition-all cursor-pointer group">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Level 03</span>
+                        <span class="text-lg font-bold uppercase">Developer</span>
+                    </div>
+                    <h4 class="font-bold text-xl mb-2 font-display uppercase">Dokumentasi Teknis</h4>
+                    <p class="text-gray-600 text-sm mb-6">Pelajari skema rangkaian ESP32, endpoint REST API Rust, dan struktur data Firebase.</p>
+                    <span class="font-bold underline uppercase text-sm text-blue-600 group-hover:text-blue-700">Baca Dokumentasi →</span>
+                </a>
             </div>
         </section>
 
-        <!-- Section 04: Simulasi -->
-        <section id="simulasi" class="mb-32 bg-gray-900 text-white p-12 border-2 border-gray-900 neo-shadow relative overflow-hidden">
+        <!-- Section 04: Simulasi Interaktif -->
+        <section id="simulasi" class="mb-32 bg-slate-900 text-white p-8 md:p-12 border-2 border-slate-900 neo-shadow relative overflow-hidden">
             <div class="relative z-10">
-                <h2 class="font-display text-4xl font-bold mb-4 uppercase">04 · Simulasi Ketinggian</h2>
-                <p class="text-gray-400 mb-12 max-w-2xl">Geser slider untuk mensimulasikan kenaikan air dan melihat bagaimana sistem bereaksi.</p>
-                
+                <span class="inline-block bg-blue-500 text-white border-2 border-white/20 font-bold text-xs md:text-sm uppercase tracking-wider px-4 py-1.5 mb-6">04 • Simulasi Interaktif</span>
+                <h2 class="font-display text-3xl md:text-4xl font-bold mb-4 uppercase tracking-tight">Simulasi Ketinggian Air</h2>
+                <p class="text-gray-400 mb-12 max-w-2xl">Geser slider untuk mensimulasikan kenaikan air dan melihat bagaimana sistem bereaksi secara real-time.</p>
+
+                <!-- Panel: Water Level Visual + Slider -->
                 <div class="mb-12">
-                    <label class="block mb-6 font-display text-xl font-bold uppercase">Ketinggian Air: <span id="slider-val" class="text-blue-400">45</span> CM</label>
-                    <input type="range" min="0" max="250" value="45" id="water-slider" 
+                    <label class="block mb-4 font-display text-xl md:text-2xl font-bold uppercase">
+                        Ketinggian Air: <span id="slider-val" class="text-blue-400">45</span> CM
+                    </label>
+                    <!-- Progress bar air yang berubah tinggi & warna secara halus -->
+                    <div class="w-full h-4 bg-gray-800 rounded-lg overflow-hidden mb-6 border border-gray-700">
+                        <div id="water-bar" class="h-full w-[18%] bg-emerald-500 transition-all duration-300 rounded-r-full"></div>
+                    </div>
+                    <input type="range" min="0" max="250" value="45" id="water-slider"
                         class="w-full h-4 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-blue-500">
                 </div>
 
-                <div class="grid md:grid-cols-2 gap-12">
+                <!-- Panel: Status Sistem + Tindakan Warga -->
+                <div class="grid md:grid-cols-2 gap-8">
                     <div class="bg-gray-800 p-8 border-2 border-gray-700">
                         <h4 class="font-bold mb-4 uppercase text-gray-500 text-xs tracking-widest">Status Sistem</h4>
-                        <div id="sim-badge" class="inline-block px-6 py-2 font-bold bg-emerald-500 text-white border-2 border-gray-900 mb-6 uppercase">Aman</div>
-                        <p id="sim-desc" class="text-gray-300">Sistem mendeteksi kondisi aman. Tidak ada risiko luapan air saat ini.</p>
+                        <div id="sim-badge" class="inline-block px-6 py-2 font-bold bg-emerald-500 text-white border-2 border-slate-900 mb-6 uppercase">Aman</div>
+                        <p id="sim-desc" class="text-gray-300">Kondisi aman. Tidak ada risiko luapan air saat ini.</p>
                     </div>
                     <div class="bg-gray-800 p-8 border-2 border-gray-700">
-                        <h4 class="font-bold mb-4 uppercase text-gray-500 text-xs tracking-widest">Rekomendasi Tindakan</h4>
+                        <h4 class="font-bold mb-4 uppercase text-gray-500 text-xs tracking-widest">Tindakan Warga</h4>
                         <p id="tindakan-warga" class="text-gray-100 text-lg leading-relaxed">Kondisi normal. Warga tetap beraktivitas seperti biasa namun tetap memantau informasi cuaca.</p>
                     </div>
                 </div>
@@ -229,10 +269,10 @@
         <div class="max-w-6xl mx-auto">
             <div class="flex items-center justify-center gap-2 mb-8">
                 <div class="w-8 h-8 bg-gray-900 border-2 border-gray-900 flex items-center justify-center font-bold text-white">E</div>
-                <span class="font-display font-bold text-xl tracking-tight uppercase">EWS KALI PIRING</span>
+                <span class="font-display font-bold text-xl tracking-tight uppercase">EWS Banjir Kali Piring</span>
             </div>
-            <p class="text-gray-500 max-w-xl mx-auto mb-10">Sistem Peringatan Dini Banjir Kabupaten Madiun. Dikembangkan menggunakan ESP32, Rust, Firebase, dan Flutter.</p>
-            <div class="text-xs font-bold text-gray-400 uppercase tracking-widest">Madiun, Jawa Timur &middot; 2026</div>
+            <p class="text-gray-500 max-w-2xl mx-auto mb-10">Kabupaten Madiun, Jawa Timur &middot; Dikembangkan dengan ESP32, Rust, Firebase &amp; Flutter.</p>
+            <div class="text-xs font-bold text-gray-400 uppercase tracking-widest">&copy; 2026 EWS Banjir Kali Piring &middot; Kab. Madiun</div>
         </div>
     </footer>
 
@@ -242,40 +282,89 @@
     <script>
         const slider = document.getElementById('water-slider');
         const sliderVal = document.getElementById('slider-val');
+        const waterBar = document.getElementById('water-bar');
         const simBadge = document.getElementById('sim-badge');
         const simDesc = document.getElementById('sim-desc');
         const tindakan = document.getElementById('tindakan-warga');
         const heroHeight = document.getElementById('hero-height');
         const heroStatus = document.getElementById('hero-status');
+        const tickerPhrases = document.querySelectorAll('.ticker-phrase');
 
-        slider.addEventListener('input', (e) => {
-            const val = parseInt(e.target.value);
-            sliderVal.innerText = val;
-            heroHeight.innerText = `${val} CM`;
-
-            if(val < 100) {
-                simBadge.innerText = "Aman";
-                simBadge.className = "inline-block px-6 py-2 font-bold bg-emerald-500 text-white border-2 border-gray-900 mb-6 uppercase";
-                simDesc.innerText = "Sistem mendeteksi kondisi aman. Tidak ada risiko luapan air saat ini.";
-                tindakan.innerText = "Kondisi normal. Warga tetap beraktivitas seperti biasa namun tetap memantau informasi cuaca.";
-                heroStatus.innerText = "Aman";
-                heroStatus.className = "bg-emerald-500 text-white font-bold px-3 py-1.5 border-2 border-gray-900 text-xs uppercase";
-            } else if(val < 180) {
-                simBadge.innerText = "Waspada";
-                simBadge.className = "inline-block px-6 py-2 font-bold bg-amber-400 text-gray-900 border-2 border-gray-900 mb-6 uppercase";
-                simDesc.innerText = "Ketinggian air mencapai batas waspada. Risiko luapan mulai terdeteksi.";
-                tindakan.innerText = "Warga diminta mulai mengamankan barang-barangnya di tempat yang lebih tinggi.";
-                heroStatus.innerText = "Waspada";
-                heroStatus.className = "bg-amber-400 text-gray-900 font-bold px-3 py-1.5 border-2 border-gray-900 text-xs uppercase";
+        // ---------- Sinkronisasi real-time: slider -> panel simulasi, Hero Section & Ticker Bar ----------
+        function getStatus(val) {
+            if (val < 100) {
+                return {
+                    level: 'Aman',
+                    simClass: 'bg-emerald-500 text-white',
+                    heroClass: 'bg-emerald-500 text-white',
+                    barClass: 'water-bar-aman',
+                    simDesc: 'Kondisi aman. Tidak ada risiko luapan air saat ini.',
+                    tindakan: 'Kondisi normal. Warga tetap beraktivitas seperti biasa namun tetap memantau informasi cuaca.',
+                };
+            } else if (val < 180) {
+                return {
+                    level: 'Waspada',
+                    simClass: 'bg-amber-400 text-slate-900',
+                    heroClass: 'bg-amber-400 text-slate-900',
+                    barClass: 'water-bar-waspada',
+                    simDesc: 'Ketinggian air mencapai batas waspada. Risiko luapan mulai terdeteksi.',
+                    tindakan: 'Pantau notifikasi aplikasi, dan pindahkan barang elektronik serta dokumen penting ke tempat yang lebih tinggi.',
+                };
             } else {
-                simBadge.innerText = "Bahaya";
-                simBadge.className = "inline-block px-6 py-2 font-bold bg-red-500 text-white border-2 border-gray-900 mb-6 uppercase";
-                simDesc.innerText = "Ketinggian air kritis! Air sungai kemungkinan besar telah meluap ke pemukiman.";
-                tindakan.innerText = "SEGERA EVAKUASI! Ikuti arahan petugas dan selamatkan keluarga Anda.";
-                heroStatus.innerText = "Bahaya";
-                heroStatus.className = "bg-red-500 text-white font-bold px-3 py-1.5 border-2 border-gray-900 text-xs uppercase";
+                return {
+                    level: 'Bahaya',
+                    simClass: 'bg-red-500 text-white',
+                    heroClass: 'bg-red-500 text-white',
+                    barClass: 'water-bar-bahaya',
+                    simDesc: 'Ketinggian air kritis! Air sungai kemungkinan besar telah meluap ke pemukiman.',
+                    tindakan: 'SEGERA EVAKUASI! Matikan aliran listrik bila perlu dan menuju titik evakuasi terdekat.',
+                };
             }
-        });
+        }
+
+        function updateSim(val) {
+            const s = getStatus(val);
+
+            // 1. Panel simulasi: angka cm & pill status
+            sliderVal.innerText = val;
+            const pct = Math.round((val / 250) * 100);
+            waterBar.style.width = pct + '%';
+            waterBar.className = 'h-full rounded-r-full transition-all duration-300 ' + s.barClass;
+            simBadge.innerText = s.level;
+            simBadge.className = 'inline-block px-6 py-2 font-bold border-2 border-slate-900 mb-6 uppercase ' + s.simClass;
+            simDesc.innerText = s.simDesc;
+
+            // 2. Kotak Tindakan Warga
+            tindakan.innerText = s.tindakan;
+
+            // 3. Kartu Status Live di Hero Section
+            heroHeight.innerText = val + ' CM';
+            heroStatus.innerText = s.level;
+            heroStatus.className = 'font-bold px-4 py-2 border-2 border-[#0f172a] text-xs uppercase mt-2 ' + s.heroClass;
+
+            // 4. Teks di Running Ticker Bar (kedua frasa agar loop tetap konsisten)
+            tickerPhrases.forEach(ph => {
+                ph.innerHTML = 'STATUS: ' + s.level + ' • KETINGGIAN AIR: ' + val + ' CM • CURAH HUJAN: RINGAN • BMKG MADIUN: BERAWAN • LOKASI: POS PANTAU KALI PIRING';
+            });
+        }
+
+        slider.addEventListener('input', (e) => updateSim(parseInt(e.target.value)));
+        updateSim(45); // kondisi awal
+
+        // ---------- INTEGRASI DATA LIVE (Future-Ready) ----------
+        // Contoh polling data live dari Firebase Realtime Database / REST API Rust (Axum).
+        // Ganti URL dengan endpoint produksi Anda, lalu hapus comment untuk mengaktifkannya:
+        //
+        // async function fetchLiveData() {
+        //     const url = "https://ews-kali-piring-default-rtdb.firebaseio.com/status.json";
+        //     const res = await fetch(url);
+        //     if (!res.ok) return;
+        //     const data = await res.json(); // misal: { height_cm: 145, status: "Waspada" }
+        //     const val = data.height_cm ?? 0;
+        //     slider.value = val;
+        //     updateSim(val);
+        // }
+        // // setInterval(fetchLiveData, 30000); // polling tiap 30 detik
     </script>
 </body>
 </html>
