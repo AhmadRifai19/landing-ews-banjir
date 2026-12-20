@@ -185,27 +185,33 @@ function initDiorama() {
   g.position.set(3.6, 0, 2.4); // tepi kanan sungai, tidak menghalangi jembatan
   root.add(g);
 
-// ---------- BACKGROUND (distant skyline + clouds) ----------
-// Distant buildings behind the bridge (z = -8) — varied heights, flat rooftops
-const wallMats = [mat(0xc9a66b), mat(0xb08968), mat(0xa3b18a), mat(0xcfc3a3)];
-const roofTopMat = mat(0x6b4f3a);
-const windowMat = mat(0x5b6a7a);
-let bIndex = 0;
-for (let i = -13; i <= 13; i += 2.6) {
-  const h = 2.2 + ((bIndex * 7) % 5) * 0.9;        // varied height
-  const w = 2.2 + ((bIndex * 3) % 3) * 0.4;
-  const wallM = wallMats[bIndex % wallMats.length];
-  // building body
-  box(i, h / 2, -8, w, h, 2.0, wallM);
-  // flat rooftop slab
-  box(i, h + 0.15, -8, w + 0.3, 0.3, 2.2, roofTopMat);
-  // a couple of window blocks on the facade
-  box(i - w * 0.2, h * 0.55, -6.95, 0.45, 0.5, 0.15, windowMat);
-  box(i + w * 0.2, h * 0.35, -6.95, 0.45, 0.5, 0.15, windowMat);
-  bIndex++;
+// ---------- BACKGROUND (pepohonan rimbun & area sawah latar belakang) ----------
+const leafMats = [mat(0x2f9e44), mat(0x37b24d), mat(0x40c057)];
+const trunkMat = mat(0x8b5a2b);
+const fieldMat = mat(0x5aa843);
+const fieldWaterMat = mat(0x74c0fc);
+
+// Barisan pohon rimbun di latar belakang (z = -8)
+for (let i = -14; i <= 14; i += 2.2) {
+  const h = 1.6 + ((i * 3) % 4) * 0.4;
+  // Batang
+  box(i, h / 2, -8, 0.4, h, 0.4, trunkMat);
+  // Daun (voxel berumpuk)
+  const leafM = leafMats[Math.abs(Math.round(i)) % leafMats.length];
+  box(i, h + 0.6, -8, 1.8, 1.2, 1.8, leafM);
+  box(i, h + 1.4, -8, 1.2, 0.8, 1.2, leafM);
 }
 
-// Soft blocky clouds drifting in the sky
+// Petak sawah terasering di latar belakang (z = -6)
+for (let i = -12; i <= 12; i += 4) {
+  box(i, 0.1, -6, 3.6, 0.2, 2.0, fieldMat);
+  // Sedikit air di petak sawah
+  if (Math.abs(i) % 8 === 0) {
+    box(i, 0.15, -6, 2.8, 0.1, 1.4, fieldWaterMat);
+  }
+}
+
+// Awan putih lembut di langit
 const cloudMat = mat(0xffffff, { transparent: true, opacity: 0.85 });
 function cloud(x, y, z, s) {
   box(x, y, z, 2.4 * s, 0.5 * s, 1.4 * s, cloudMat);
