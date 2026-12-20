@@ -8,9 +8,9 @@ function initDiorama() {
   scene.background = new THREE.Color(0xfdf7ec); // cream sky
   scene.fog = new THREE.Fog(0xfdf7ec, 24, 44);
 
-  const camera = new THREE.PerspectiveCamera(38, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
-  camera.position.set(0, 11, 15);
-  camera.lookAt(0, 0.5, 0);
+  const camera = new THREE.PerspectiveCamera(45, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
+  camera.position.set(0, 6, 14);
+  camera.lookAt(0, 1.5, 0);
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -31,6 +31,9 @@ function initDiorama() {
   const mat = (color, opts = {}) =>
     new THREE.MeshLambertMaterial(Object.assign({ color }, opts));
 
+  const root = new THREE.Group();
+  scene.add(root);
+
   // helper box + outline
   function box(x, y, z, sx, sy, sz, material, group = root) {
     const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), material);
@@ -39,22 +42,41 @@ function initDiorama() {
     return m;
   }
 
-  const root = new THREE.Group();
-  scene.add(root);
+  // ---------- TANAH & JALAN (Jl. Sri Sedani Style) ----------
+  const groundMat = mat(0x7cc35b); // grass
+  const roadMat = mat(0x4b5563); // asphalt road
+  const stoneMat = mat(0x71717a); // stone embankment
+  const fencePostMat = mat(0xffffff);
+  const stripeMat = mat(0x2563eb); // blue stripe
 
-  // ---------- TANAH (perahu hijau + pinggir) ----------
-  // Dua sisi tanah dengan celah sungai di tengah
-  const groundMat = mat(0x7cc35b);
-  const groundDark = mat(0x5aa843);
-  box(-5.5, -0.5, 4, 11, 1, 20, groundMat);
-  box(5.5, -0.5, 4, 11, 1, 20, groundMat);
-  // tepian bawah tanah
-  box(-5.5, -1.0, 4, 11, 0.6, 20, groundDark);
-  box(5.5, -1.0, 4, 11, 0.6, 20, groundDark);
+  // Ground far out (grass banks)
+  box(-12, -0.6, 0, 10, 0.8, 20, groundMat);
+  box(12, -0.6, 0, 10, 0.8, 20, groundMat);
+
+  // ROAD in front (Jl. Sri Sedani)
+  box(0, -0.1, 7.5, 30, 0.2, 5, roadMat);
+
+  // Stone river embankments
+  box(-4.5, 0, 0, 1.5, 3.0, 15, stoneMat);
+  box(4.5, 0, 0, 1.5, 3.0, 15, stoneMat);
+
+  // ---------- TIANG LISTRIK (Utility Poles) ----------
+  const poleMat = mat(0x374151);
+  function pole(x, z) {
+    const p = new THREE.Group();
+    box(0, 2.0, 0, 0.15, 4.0, 0.15, poleMat, p); // vertical pole
+    box(0, 3.8, 0, 0.8, 0.08, 0.08, poleMat, p); // cross bar
+    p.position.set(x, 0, z);
+    root.add(p);
+  }
+  pole(-8, 6.0);
+  pole(8, 6.0);
+  pole(-8, -4);
+  pole(8, -4);
 
   // ---------- SUNGAI (biru mengalir) ----------
   const riverMat = mat(0x4aa3e0, { transparent: true, opacity: 0.92 });
-  const river = box(0, -0.15, 0, 4, 0.4, 13, riverMat);
+  box(0, -0.15, 0, 4, 0.4, 13, riverMat);
   // arus: strip terang bergerak
   const flowMat = mat(0x8fd0f0, { transparent: true, opacity: 0.55 });
   const strips = [];
@@ -66,47 +88,69 @@ function initDiorama() {
     strips.push(s);
   }
 
-  // ---------- JEMBATAN BETON ----------
-  const concrete = mat(0xd8d8d0);
-  const concreteDark = mat(0xb8b8b0);
-  // dek
-  box(0, 1.1, 0, 5.2, 0.4, 2.4, concrete);
-  // pilar
-  box(-2.4, 0.4, 0, 0.5, 1.6, 0.5, concreteDark);
-  box(2.4, 0.4, 0, 0.5, 1.6, 0.5, concreteDark);
-  // railing
-  box(0, 1.55, 0.9, 5.2, 0.15, 0.15, concreteDark);
-  box(0, 1.55, -0.9, 5.2, 0.15, 0.15, concreteDark);
+  // ---------- JEMBATAN (TRUSS BRIDGE - Jl. Sri Sedani Style) ----------
+  const steelMat = mat(0x909090); // light gray metal
+  const steelDark = mat(0x606060); // dark gray structure
+  const concreteDark = mat(0xb8b8b0); // concrete pillar color
 
-  // ---------- PAPAN VOXEL POKOK ----------
-  const leafMat = mat(0x2f9e44);
-  const trunkMat = mat(0x8b5a2b);
-  function tree(x, z, s = 1) {
-    const g = new THREE.Group();
-    box(0, 0.6 * s, 0, 0.5 * s, 1.2 * s, 0.5 * s, trunkMat, g);
-    box(0, 1.5 * s, 0, 1.6 * s, 1.2 * s, 1.6 * s, leafMat, g);
-    g.position.set(x, 0, z);
-    root.add(g);
-    return g;
-  }
+  // Pilar beton di sungai
+  box(0, 0.2, 0, 0.6, 2.0, 0.6, concreteDark);
 
-  // ---------- PAPAN KAMAR INDONESIA (atap terakota) ----------
-  const wallMat = mat(0xf3f0e6);
-  const roofMat = mat(0xc96a3f); // terakota
-  function house(x, z, s = 1) {
-    const g = new THREE.Group();
-    box(0, 0.9 * s, 0, 1.8 * s, 1.8 * s, 1.8 * s, wallMat, g);
-    // pintu
-    box(0, 0.5 * s, 0.95 * s, 0.5 * s, 1.1 * s, 0.1 * s, mat(0x8b5a2b), g);
-    // atap (kotak miring)
-    const roof = new THREE.Mesh(new THREE.ConeGeometry(1.45 * s, 1.2 * s, 4), roofMat);
-    roof.position.y = 2.2 * s;
-    roof.rotation.y = Math.PI / 4;
-    g.add(roof);
-    g.position.set(x, 0, z);
-    root.add(g);
-    return g;
+  // Bridge Main Structure (Truss)
+  // Base deck
+  box(0, 1.2, 0, 8.0, 0.2, 2.0, steelMat);
+
+  // Truss verticals (left side)
+  for (let i = -3; i <= 3; i++) {
+    box(i, 1.8, 0.9, 0.15, 0.4, 0.15, steelDark);
   }
+  // Truss diagonals (left side) - simplified as slanted boxes
+  for (let i = -3; i < 3; i++) {
+    const d = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.12, 0.12), steelDark);
+    d.position.set(i + 0.5, 2.1, 0.9);
+    d.rotation.z = 0.3;
+    root.add(d);
+    const d2 = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.12, 0.12), steelDark);
+    d2.position.set(i + 0.5, 1.5, 0.9);
+    d2.rotation.z = -0.3;
+    root.add(d2);
+  }
+  // Top rail (left side)
+  box(0, 2.2, 0.9, 8.0, 0.1, 0.1, steelDark);
+
+  // Truss verticals (right side)
+  for (let i = -3; i <= 3; i++) {
+    box(i, 1.8, -0.9, 0.15, 0.4, 0.15, steelDark);
+  }
+  // Truss diagonals (right side)
+  for (let i = -3; i < 3; i++) {
+    const d = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.12, 0.12), steelDark);
+    d.position.set(i + 0.5, 2.1, -0.9);
+    d.rotation.z = -0.3;
+    root.add(d);
+    const d2 = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.12, 0.12), steelDark);
+    d2.position.set(i + 0.5, 1.5, -0.9);
+    d2.rotation.z = 0.3;
+    root.add(d2);
+  }
+  // Top rail (right side)
+  box(0, 2.2, -0.9, 8.0, 0.1, 0.1, steelDark);
+
+  // ---------- PAGAR JALAN (Jl. Sri Sedani Style) ----------
+  function roadFence(zOffset) {
+    for (let i = -12; i <= 12; i += 2) {
+      const p = box(i, 0.6, zOffset, 0.2, 1.2, 0.2, fencePostMat);
+      // blue stripes
+      box(i, 0.8, zOffset, 0.22, 0.15, 0.22, stripeMat);
+      box(i, 1.1, zOffset, 0.22, 0.15, 0.22, stripeMat);
+      // horizontal bar
+      if (i < 12) {
+        box(i + 1, 0.9, zOffset, 2.0, 0.08, 0.08, steelMat);
+      }
+    }
+  }
+  roadFence(4.5); // Fence along road
+  roadFence(9.5); // Second fence row (far side of road)
 
   // ---------- MENARA MONITORING VOXEL ----------
   const towerMat = mat(0x9aa5b1);
@@ -138,19 +182,8 @@ function initDiorama() {
   beaconLight.position.copy(beacon.position);
   g.add(beaconLight);
 
-  g.position.set(-3.6, 0, 2.4); // tepi kiri sungai
+  g.position.set(3.6, 0, 2.4); // tepi kanan sungai, tidak menghalangi jembatan
   root.add(g);
-
-  // ---------- POSISI OBJEK ----------
-  tree(-8.5, -3.5, 1.0);
-  tree(-9, 4, 0.9);
-  tree(8.5, -3, 1.1);
-  tree(9, 3.5, 0.9);
-  tree(8, 6, 0.8);
-  tree(-8, 6, 0.85);
-
-  house(-7, -5, 0.9);
-  house(7.5, -5.5, 0.85);
 
   // ---------- ANIMASI ----------
   const clock = new THREE.Clock();
@@ -175,7 +208,6 @@ function initDiorama() {
 
     // arus sungai
     strips.forEach((s) => {
-      s.position.z = ((s.userData.baseZ + t * s.userData.speed + s.userData.offset + 13) % 13) - 6.5;
       s.position.z = -6.5 + ((s.userData.baseZ + t * s.userData.speed + 6.5) % 13);
     });
 
@@ -185,11 +217,11 @@ function initDiorama() {
     beacon.scale.setScalar(0.9 + 0.15 * pulse);
 
     // rotasi kamera halus mengikuti mouse
-    const targetX = mouse.x * 2.5;
-    const targetY = 11 - mouse.y * 1.5;
+    const targetX = mouse.x * 1.5;
+    const targetY = 6 - mouse.y * 1.5;
     camera.position.x += (targetX - camera.position.x) * 0.04;
     camera.position.y += (targetY - camera.position.y) * 0.04;
-    camera.lookAt(0, 0.5, 0);
+    camera.lookAt(0, 1.5, 0);
 
     renderer.render(scene, camera);
   }
