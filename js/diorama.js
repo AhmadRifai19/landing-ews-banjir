@@ -113,6 +113,12 @@ function initDiorama() {
     if (Math.abs(bx) < 4.2) continue;
     box(bx, 0.2, 7.2, 1.6, 0.8, 1.2, bushMat);
   }
+  // Semak-semak di sisi kiri dan kanan (menutup ujung samping)
+  [-13.5, 13.5].forEach(sx => {
+    for (let sz = -6; sz <= 8; sz += 2.5) {
+      box(sx, 0.3, sz, 1.2, 1.0, 2.0, bushMat);
+    }
+  });
 
   // ---------- JEMBATAN (TRUSS BRIDGE - Jl. Sri Sedani Style) ----------
   const steelMat = mat(0x909090); // light gray metal
