@@ -57,6 +57,19 @@ body {
 .car-wheel.front { left: 4px; }
 .car-wheel.back { right: 4px; }
 
+/* ===== TAB / TOGGLE SIMULASI vs MINIGAME ===== */
+[data-sim-tab] {
+    position: relative;
+}
+[data-sim-tab].active {
+    background-color: #3b82f6;
+    color: #ffffff;
+}
+[data-sim-tab].inactive {
+    background-color: #1e293b;
+    color: #94a3b8;
+}
+
 /* ===== WATER SLIDER (progress bar ketinggian air) ===== */
 #water-bar {
     transition: width 0.3s ease, background-color 0.3s ease;

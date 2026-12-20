@@ -6,7 +6,7 @@
     <title>EWS Banjir Kali Piring | Madiun</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css?v=15">
+    <link rel="stylesheet" href="css/style.css?v=16">
     <style>
         @keyframes marquee {
             0% { transform: translateX(0); }
@@ -291,8 +291,20 @@
                     </div>
                 </div>
 
+                <!-- Panel: Toggle Simulasi / Minigame -->
+                <div class="flex flex-wrap gap-4 mb-8">
+                    <button type="button" data-sim-tab="slider"
+                        class="px-5 py-2 border-2 border-slate-900 bg-blue-500 text-white font-bold uppercase text-xs tracking-widest neo-shadow cursor-pointer transition-all">
+                        Simulasi Slider
+                    </button>
+                    <button type="button" data-sim-tab="game"
+                        class="px-5 py-2 border-2 border-slate-900 bg-slate-800 text-gray-300 font-bold uppercase text-xs tracking-widest neo-shadow cursor-pointer transition-all">
+                        Main Minigame
+                    </button>
+                </div>
+
                 <!-- Panel: Water Level Visual + Slider -->
-                <div class="mb-12">
+                <div id="sim-panel-slider" class="mb-12">
                     <div class="flex items-end justify-between mb-4">
                         <label class="font-display text-xl md:text-2xl font-bold uppercase">
                             Jarak Air ke Sensor: <span id="slider-val" class="text-blue-400">145</span> CM
@@ -311,6 +323,27 @@
                     </div>
                     <input type="range" min="0" max="200" value="145" id="water-slider"
                         class="w-full h-4 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-blue-500">
+                </div>
+
+                <!-- Panel: Minigame Arcade "Patroli Perahu Kali Piring" -->
+                <div id="sim-panel-game" class="mb-12 hidden">
+                    <div class="relative w-full border-2 border-[#0f172a] neo-shadow overflow-hidden bg-[#0f172a]">
+                        <canvas id="patroli-canvas" class="block w-full h-[340px] md:h-[380px] bg-slate-800"></canvas>
+
+                        <!-- Tombol kontrol sentuh (▲ / ▼) untuk mobile -->
+                        <div class="absolute bottom-3 right-3 flex flex-col gap-2 pointer-events-auto select-none" id="patroli-touch">
+                            <button type="button" data-patrol="up"
+                                class="w-12 h-12 bg-white/10 border-2 border-slate-900 text-white font-bold text-xl rounded-md active:bg-white/30 backdrop-blur-sm">▲</button>
+                            <button type="button" data-patrol="down"
+                                class="w-12 h-12 bg-white/10 border-2 border-slate-900 text-white font-bold text-xl rounded-md active:bg-white/30 backdrop-blur-sm">▼</button>
+                        </div>
+                    </div>
+                    <p class="text-gray-500 text-xs mt-3 max-w-2xl">
+                        KONTROL: <span class="font-bold text-gray-300">Arrow Up / Down</span> atau
+                        <span class="font-bold text-gray-300">W / S</span> (desktop) •
+                        <span class="font-bold text-gray-300">Tap / Geser</span> pada canvas (mobile).
+                        Kumpulkan sinyal sensor 🔋 dan hindari sampah, ranting, serta batu.
+                    </p>
                 </div>
 
                 <!-- Panel: Status Sistem + Tindakan Warga -->
@@ -340,8 +373,416 @@
     </footer>
 
     <script src="js/three.min.js"></script>
-    <script src="js/app.js?v=14"></script>
+    <script src="js/app.js?v=15"></script>
     <script src="js/diorama.js?v=29"></script>
+
+    <!-- =============== MINIGAME ARCADE: "PATROLI PERAHU KALI PIRING" =============== -->
+    <script>
+    (function initPatroliGame() {
+        const canvas = document.getElementById('patroli-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+
+        // ---------- STATE GAME ----------
+        const state = {
+            running: false,
+            started: false,
+            gameOver: false,
+            score: 0,
+            highScore: parseInt(localStorage.getItem('patroli-highscore') || '0', 10),
+            lives: 3,
+            invincibleUntil: 0,
+            t: 0, // waktu game (detik)
+        };
+        const boat = {
+            x: 90,
+            y: 0,
+            lane: 1, // 0=atas,1=tengah,2=bawah (untuk lompat halus)
+            targetY: 0,
+            w: 44,
+            h: 26,
+            vy: 0,
+        };
+        const lanes = []; // dihitung ulang saat resize
+
+        // Objek rintangan & item
+        const obstacles = [];
+        const OB_TYPES = [
+            { kind: 'log', w: 34, h: 12 },
+            { kind: 'trash', w: 16, h: 16 },
+            { kind: 'rock', w: 22, h: 16 },
+        ];
+        const items = [];
+        const rain = []; // partikel hujan
+        const ripples = []; // riak air
+
+        // ---------- RESIZE / HITUNG LANE ----------
+        function layout() {
+            const w = canvas.clientWidth;
+            const h = canvas.clientHeight;
+            const top = Math.floor(h * 0.30); // batas atas air
+            const bottom = Math.floor(h * 0.92);
+            lanes.length = 0;
+            for (let i = 0; i < 3; i++) lanes.push(top + (i * (bottom - top)) / 2);
+            if (!state.started) {
+                boat.targetY = lanes[1];
+                boat.y = lanes[1];
+            }
+        }
+
+        // ---------- SPAWN OBSTACLE & ITEM ----------
+        let lastSpawn = 0;
+        function spawn(dt) {
+            lastSpawn += dt;
+            const speed = currentSpeed();
+            const spawnGap = Math.max(0.55, 1.0 - state.score * 0.004);
+            if (lastSpawn > spawnGap) {
+                lastSpawn = 0;
+                const laneIdx = Math.floor(Math.random() * 3);
+                const laneY = lanes[laneIdx];
+                if (Math.random() < 0.65) {
+                    const t = OB_TYPES[Math.floor(Math.random() * OB_TYPES.length)];
+                    obstacles.push({ x: canvas.clientWidth + 20, y: laneY, w: t.w, h: t.h, kind: t.kind });
+                } else {
+                    items.push({ x: canvas.clientWidth + 20, y: laneY, w: 14, h: 14 });
+                }
+            }
+        }
+
+        // ---------- KECEPATAN ARUS DINAIKAN SESUAI SKOR ----------
+        function currentSpeed() {
+            return 120 + Math.min(240, state.score * 2);
+        }
+        function rainIntensity() {
+            // skor -> hujan: mulai 0, tiap 50 poin naik
+            return Math.min(1, Math.max(0, (state.score / 150)));
+        }
+
+        // ---------- SENSOR JSN-SR04T (jarak turun seiring skor naik) ----------
+        function sensorDistance() {
+            // 145 CM awal; tiap 50 poin turun ~20 CM menuju BAHAYA
+            return Math.max(20, 145 - Math.floor(state.score / 50) * 20);
+        }
+        function sensorLevel() {
+            const d = sensorDistance();
+            if (d >= 100) return { label: 'AMAN', color: '#10b981' };
+            if (d >= 50) return { label: 'WASPADA', color: '#f59e0b' };
+            return { label: 'BAHAYA', color: '#ef4444' };
+        }
+
+        // ---------- UPDATE ----------
+        function update(dt) {
+            state.t += dt;
+            // Perahu bergerak halus ke targetY (interpolasi)
+            boat.y += (boat.targetY - boat.y) * Math.min(1, dt * 10);
+
+            const spd = currentSpeed();
+            obstacles.forEach(o => o.x -= spd * dt * (o.kind === 'rock' ? 0.85 : 1));
+            items.forEach(it => it.x -= spd * dt);
+
+            obstacles = obstacles.filter(o => o.x > -60);
+            items = items.filter(it => it.x > -60);
+
+            spawn(dt);
+
+            // Tabrakan (hanya saat tidak invincible)
+            const now = performance.now();
+            const inv = now < state.invincibleUntil;
+            for (const o of obstacles) {
+                if (o.x < boat.x + boat.w && o.x + o.w > boat.x && o.y < boat.y + boat.h && o.y + o.h > boat.y) {
+                    if (!inv) {
+                        state.lives--;
+                        state.invincibleUntil = now + 1000; // 1 detik kebal
+                        if (state.lives <= 0) endGame();
+                    }
+                    o.x = -999; // buang
+                }
+            }
+            for (const it of items) {
+                if (it.x < boat.x + boat.w && it.x + it.w > boat.x && it.y < boat.y + boat.h && it.y + it.h > boat.y) {
+                    state.score += 15;
+                    it.x = -999;
+                }
+            }
+            obstacles = obstacles.filter(o => o.x > -100);
+            items = items.filter(it => it.x > -100);
+
+            // Riak air (gerak ke kiri)
+            if (ripples.length < 40 && Math.random() < 0.4) {
+                ripples.push({ x: canvas.clientWidth, y: lanes[Math.floor(Math.random()*3)] + (Math.random()*8-4), len: 20 + Math.random()*20, off: Math.random()*6 });
+            }
+            ripples.forEach(r => r.x -= spd * dt * 0.5);
+            ripples = ripples.filter(r => r.x > -60);
+
+            // Hujan
+            const ri = rainIntensity();
+            if (ri > 0 && rain.length < 120 * ri && Math.random() < 0.8) {
+                rain.push({ x: Math.random()*canvas.clientWidth, y: 0, sp: 400 + Math.random()*300, ln: 10 + Math.random()*8 });
+            }
+            rain.forEach(p => { p.y += p.sp * dt; p.x -= 60 * dt; });
+            rain = rain.filter(p => p.y < canvas.clientHeight);
+        }
+
+        // ---------- RENDER ----------
+        function draw() {
+            const w = canvas.clientWidth, h = canvas.clientHeight;
+            ctx.clearRect(0, 0, w, h);
+            const ri = rainIntensity();
+
+            // === LANGIT DINAMIS (cerah -> mendung -> hujan) ===
+            const sky = ctx.createLinearGradient(0, 0, 0, h * 0.55);
+            if (ri < 0.33) {
+                sky.addColorStop(0, '#7cc4ff'); sky.addColorStop(1, '#bfe4ff');
+            } else if (ri < 0.66) {
+                sky.addColorStop(0, '#8a99ad'); sky.addColorStop(1, '#c4cdd8');
+            } else {
+                sky.addColorStop(0, '#3b4252'); sky.addColorStop(1, '#6b7788');
+            }
+            ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h * 0.55);
+
+            // Awan (bergeser)
+            ctx.fillStyle = 'rgba(255,255,255,' + (0.5 + ri*0.4) + ')';
+            for (let i = 0; i < 4; i++) {
+                const cx = ((i * 160 - state.t * 20) % (w + 120)) - 60;
+                ctx.fillRect(cx, 20 + i * 14, 40, 12); ctx.fillRect(cx + 14, 12, 30, 10);
+            }
+
+            // === SILUET JEMBATAN BAJA + PAGAR BIRU-PUTIH (latar) ===
+            ctx.fillStyle = '#5b6470';
+            ctx.fillRect(0, h * 0.40, w, 6); // deck
+            for (let x = 0; x < w; x += 34) ctx.fillRect(x, h * 0.40 - 14, 4, 14); // tiang truss
+            ctx.fillStyle = '#e5eef7';
+            ctx.fillRect(0, h * 0.40 - 14, w, 3); // rail atas
+            for (let x = 8; x < w; x += 22) ctx.fillRect(x, h * 0.40 - 12, 6, 3); // segmen pagar
+            ctx.fillStyle = '#2b6cb0';
+            for (let x = 20; x < w; x += 44) ctx.fillRect(x, h * 0.40 - 12, 10, 3); // aksen biru
+
+            // === SUNGAI (air biru + riak bergerak ke kiri) ===
+            const riverTop = lanes[0] - 30;
+            const water = ctx.createLinearGradient(0, riverTop, 0, h);
+            water.addColorStop(0, '#2f8fd0'); water.addColorStop(1, '#145a86');
+            ctx.fillStyle = water;
+            ctx.fillRect(0, riverTop, w, h - riverTop);
+            ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 2;
+            ripples.forEach(r => {
+                ctx.beginPath();
+                ctx.moveTo(r.x, r.y);
+                ctx.lineTo(r.x - r.len, r.y + r.off);
+                ctx.stroke();
+            });
+
+            // === RINTANGAN & ITEM ===
+            obstacles.forEach(o => {
+                if (o.kind === 'log') {
+                    ctx.fillStyle = '#8b5a2b';
+                    ctx.fillRect(o.x, o.y, o.w, o.h);
+                    ctx.fillStyle = '#6b4423';
+                    ctx.fillRect(o.x + 4, o.y + 3, o.w - 8, 2);
+                } else if (o.kind === 'trash') {
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.fillRect(o.x, o.y, o.w, o.h);
+                    ctx.fillStyle = '#3b82f6';
+                    ctx.fillRect(o.x + 4, o.y + 4, 4, 4);
+                    ctx.fillStyle = '#22c55e';
+                    ctx.fillRect(o.x + 9, o.y + 4, 4, 4);
+                } else {
+                    ctx.fillStyle = '#71717a';
+                    ctx.beginPath(); ctx.arc(o.x + o.w/2, o.y + o.h/2, o.w/2, 0, 7); ctx.fill();
+                    ctx.fillStyle = '#52525b'; ctx.fillRect(o.x + 4, o.y + 3, 6, 4);
+                }
+            });
+            items.forEach(it => {
+                ctx.fillStyle = '#f59e0b'; ctx.fillRect(it.x, it.y, it.w, it.h);
+                ctx.fillStyle = '#fff7cc'; ctx.fillRect(it.x + 3, it.y + 3, 4, 8);
+                ctx.fillStyle = '#2563eb'; ctx.fillRect(it.x + 7, it.y + 3, 4, 8); // ikon sinyal
+            });
+
+            // === PERAHU (oranye-merah, invincible -> kedip) ===
+            const now = performance.now();
+            const inv = now < state.invincibleUntil;
+            if (!inv || Math.floor(now / 120) % 2 === 0) {
+                const bx = boat.x, by = boat.y;
+                ctx.fillStyle = '#f97316';
+                ctx.beginPath();
+                ctx.moveTo(bx, by + 6); ctx.lineTo(bx + boat.w, by + 6); ctx.lineTo(bx + boat.w - 8, by + boat.h);
+                ctx.lineTo(bx + 8, by + boat.h); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = '#dc2626'; ctx.fillRect(bx + 6, by, boat.w - 12, 8); // badan atas
+                ctx.fillStyle = '#fbbf24'; ctx.fillRect(bx + 18, by - 6, 8, 8); // bendera
+            }
+
+            // === HUJAN ===
+            if (rain.length) {
+                ctx.strokeStyle = 'rgba(180,200,255,0.6)'; ctx.lineWidth = 2;
+                rain.forEach(p => {
+                    ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - 4, p.y + p.ln); ctx.stroke();
+                });
+            }
+
+            // === HUD RETRO MONOSPACE ===
+            drawHUD(w);
+        }
+
+        function drawHUD(w) {
+            ctx.font = 'bold 14px monospace';
+            ctx.textBaseline = 'top';
+            const d = sensorDistance(), s = sensorLevel();
+            const blink = s.label === 'BAHAYA' && Math.floor(performance.now()/250)%2===0;
+            // SKOR & HIGH
+            ctx.fillStyle = '#fff'; ctx.fillText('SKOR ' + String(state.score).padStart(4,'0'), 10, 10);
+            ctx.fillStyle = '#fbbf24'; ctx.fillText('HIGH ' + String(Math.max(state.highScore,state.score)).padStart(4,'0'), 10, 30);
+            // NYAWA
+            ctx.fillStyle = '#fff';
+            for (let i = 0; i < 3; i++) {
+                ctx.fillStyle = i < state.lives ? '#ef4444' : '#3f4756';
+                ctx.fillRect(150 + i*18, 10, 14, 12);
+            }
+            // SENSOR JSN-SR04T
+            ctx.fillStyle = s.color;
+            const sx = w - 190;
+            ctx.fillRect(sx - 8, 6, 188, 30);
+            ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px monospace';
+            ctx.fillText('JSN-SR04T: ' + d + ' CM', sx, 14);
+            ctx.fillStyle = blink ? '#fff' : s.color; ctx.font = 'bold 12px monospace';
+            ctx.fillText('STATUS: ' + s.label + (blink ? ' !' : ''), sx, 27);
+        }
+
+        // ---------- OVERLAY AWAL & GAME OVER ----------
+        function overlay(title, lines, btnLabel, btnAction, accent) {
+            const w = canvas.clientWidth, h = canvas.clientHeight;
+            ctx.fillStyle = 'rgba(15,23,42,0.78)'; ctx.fillRect(0, 0, w, h);
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillStyle = accent || '#fbbf24'; ctx.font = 'bold 26px monospace';
+            ctx.fillText(title, w/2, h*0.30);
+            ctx.fillStyle = '#e2e8f0'; ctx.font = '14px monospace';
+            lines.forEach((ln, i) => ctx.fillText(ln, w/2, h*0.45 + i*22));
+            // Tombol
+            const bw = 200, bh = 44, bx = w/2 - bw/2, by = h*0.68;
+            ctx.fillStyle = '#2563eb'; ctx.fillRect(bx, by, bw, bh);
+            ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(bx, by, bw, bh);
+            ctx.fillStyle = '#fff'; ctx.font = 'bold 16px monospace'; ctx.fillText(btnLabel, w/2, by + bh/2);
+            ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+            state._btn = { x: bx, y: by, w: bw, h: bh, action: btnAction };
+        }
+
+        function showStart() {
+            state.started = false; state.gameOver = false; state.running = false;
+            resetGame();
+            draw();
+            overlay('PATROLI PERAHU KALI PIRING', [
+                'Hindari sampah, ranting & batu!',
+                'Kumpulkan sinyal sensor untuk poin.',
+                'TEKAN SPASI / KLIK UNTUK MULAI'
+            ], 'MULAI', startGame, '#f97316');
+        }
+        function endGame() {
+            state.running = false; state.gameOver = true;
+            state.highScore = Math.max(state.highScore, state.score);
+            localStorage.setItem('patroli-highscore', String(state.highScore));
+            draw();
+            overlay('GAME OVER', [
+                'SKOR AKHIR: ' + state.score,
+                'HIGH SCORE: ' + state.highScore,
+                'Tetap jaga kebersihan sungai agar aliran lancar!'
+            ], 'MAIN LAGI', startGame, '#ef4444');
+        }
+        function startGame() {
+            resetGame();
+            state.started = true; state.gameOver = false; state.running = true;
+        }
+        function resetGame() {
+            state.score = 0; state.lives = 3; state.t = 0;
+            obstacles.length = 0; items.length = 0; rain.length = 0; ripples.length = 0;
+            lastSpawn = 0; state.invincibleUntil = 0;
+            boat.targetY = lanes[1]; boat.y = lanes[1];
+        }
+
+        // ---------- LOOP ----------
+        let last = performance.now();
+        function loop(now) {
+            const dt = Math.min(0.05, (now - last)/1000); last = now;
+            if (state.running) { update(dt); draw(); }
+            requestAnimationFrame(loop);
+        }
+
+        // ---------- INPUT ----------
+        function move(dir) {
+            if (!state.running) return;
+            let lane = Math.round((boat.y - lanes[0]) / ((lanes[2]-lanes[0])/2));
+            lane = Math.max(0, Math.min(2, lane + dir));
+            boat.targetY = lanes[lane];
+        }
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                if (!state.started) { startGame(); }
+                else if (state.gameOver) { startGame(); }
+                e.preventDefault();
+            }
+            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { move(-1); e.preventDefault(); }
+            if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { move(1); e.preventDefault(); }
+        });
+        // Touch / mouse pada canvas
+        function canvasTap(clientY) {
+            const r = canvas.getBoundingClientRect();
+            const y = clientY - r.top;
+            // Kalo di overlay, cek tombol
+            if (!state.running && state._btn) {
+                if (y >= state._btn.y && y <= state._btn.y + state._btn.h) { state._btn.action(); return; }
+            }
+            if (!state.running) return;
+            // Geser perahu ke lane terdekat
+            let nearest = 0, best = 1e9;
+            lanes.forEach((ly, i) => { const d = Math.abs(ly - y); if (d < best) { best = d; nearest = i; } });
+            boat.targetY = lanes[nearest];
+        }
+        canvas.addEventListener('pointerdown', (e) => canvasTap(e.clientY));
+        // Tombol sentuh ▲ / ▼
+        document.querySelectorAll('[data-patrol]').forEach(b => {
+            b.addEventListener('pointerdown', (e) => { e.preventDefault(); move(b.dataset.patrol === 'up' ? -1 : 1); });
+        });
+
+        // ---------- RESIZE ----------
+        function resize() {
+            const ratio = window.devicePixelRatio || 1;
+            canvas.width = canvas.clientWidth * ratio;
+            canvas.height = canvas.clientHeight * ratio;
+            ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+            layout();
+            if (!state.started) showStart();
+        }
+        window.addEventListener('resize', resize);
+
+        // ---------- INIT ----------
+        layout();
+        showStart();
+        requestAnimationFrame(loop);
+    })();
+    </script>
+
+    <!-- =============== TOGGLE TAB SIMULASI <-> MINIGAME =============== -->
+    <script>
+    (function initSimTabs() {
+        const btns = document.querySelectorAll('[data-sim-tab]');
+        const sliderPanel = document.getElementById('sim-panel-slider');
+        const gamePanel = document.getElementById('sim-panel-game');
+        function setTab(name) {
+            btns.forEach(b => {
+                const on = b.dataset.simTab === name;
+                b.classList.toggle('active', on);
+                b.classList.toggle('inactive', !on);
+            });
+            if (name === 'game') {
+                gamePanel.classList.remove('hidden');
+                sliderPanel.classList.add('hidden');
+            } else {
+                sliderPanel.classList.remove('hidden');
+                gamePanel.classList.add('hidden');
+            }
+        }
+        btns.forEach(b => b.addEventListener('click', () => setTab(b.dataset.simTab)));
+        setTab('slider');
+    })();
+    </script>
+
     <script>
         const slider = document.getElementById('water-slider');
         const sliderVal = document.getElementById('slider-val');
