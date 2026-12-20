@@ -56,3 +56,49 @@ body {
 
 .car-wheel.front { left: 4px; }
 .car-wheel.back { right: 4px; }
+
+/* ===== TAB / TOGGLE SIMULASI vs MINIGAME ===== */
+[data-sim-tab] {
+    position: relative;
+}
+[data-sim-tab].active {
+    background-color: #3b82f6;
+    color: #ffffff;
+}
+[data-sim-tab].inactive {
+    background-color: #1e293b;
+    color: #94a3b8;
+}
+
+/* ===== MINIGAME CANVAS ===== */
+#patroli-canvas {
+    image-rendering: pixelated;
+}
+#patroli-touch {
+    transition: opacity 0.3s ease;
+}
+@media (min-width: 768px) {
+    /* Hide touch buttons on desktop */
+    #patroli-touch {
+        opacity: 0;
+        pointer-events: none;
+    }
+}
+
+/* ===== WATER SLIDER (progress bar ketinggian air) ===== */
+#water-bar {
+    transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+/* ===== SIMULASI: warna bar berdasarkan level aman/waspada/bahaya ===== */
+.water-bar-aman { background-color: #10b981; }   /* emerald-500 */
+.water-bar-waspada { background-color: #f59e0b; } /* amber-400/500 */
+.water-bar-bahaya {
+    background-color: #ef4444;  /* red-500 */
+    animation: water-bar-blink 1s step-start infinite;
+}
+
+@keyframes water-bar-blink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0.35; }
+}
