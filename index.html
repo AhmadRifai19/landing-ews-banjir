@@ -34,25 +34,25 @@
 <body class="bg-gray-50 text-gray-900 font-sans selection:bg-gray-200">
 
     <!-- Sticky Navbar -->
-    <nav class="fixed w-full z-50 bg-white/95 backdrop-blur-sm border-b-2 border-gray-900 p-4">
+    <nav class="fixed w-full z-50 bg-white/95 backdrop-blur-sm border-b-2 border-gray-900 px-4 py-2.5">
         <div class="max-w-6xl mx-auto flex justify-between items-center">
             <div class="flex items-center gap-2">
-                <div class="w-8 h-8 bg-gray-900 border-2 border-gray-900 flex items-center justify-center font-bold text-white">E</div>
-                <span class="font-display font-bold text-xl tracking-tight">EWS KALI PIRING</span>
+                <div class="w-7 h-7 bg-gray-900 border-2 border-gray-900 flex items-center justify-center font-bold text-white text-sm">E</div>
+                <span class="font-display font-bold text-lg tracking-tight">EWS KALI PIRING</span>
             </div>
-            <div class="hidden md:flex gap-6 font-semibold">
+            <div class="hidden md:flex gap-6 font-semibold text-sm">
                 <a href="#tentang" class="hover:underline">TENTANG</a>
                 <a href="#tiga-pilar" class="hover:underline">CARA KERJA</a>
                 <a href="#pilih-jalur" class="hover:underline">PILIH JALUR</a>
                 <a href="#simulasi" class="hover:underline">SIMULASI</a>
             </div>
-            <a href="#simulasi" class="bg-gray-900 text-white px-5 py-2 border-2 border-gray-900 font-bold neo-shadow neo-shadow-hover transition-all uppercase text-sm tracking-wider">CEK STATUS</a>
+            <a href="#simulasi" class="bg-gray-900 text-white px-4 py-1.5 border-2 border-gray-900 font-bold neo-shadow neo-shadow-hover transition-all uppercase text-xs tracking-wider">CEK STATUS</a>
         </div>
     </nav>
 
     <!-- Running Ticker Status -->
-    <div class="fixed top-[74px] w-full z-40 bg-gray-900 text-white overflow-hidden py-1 border-b-2 border-gray-900">
-        <div class="whitespace-nowrap animate-marquee font-display py-1">
+    <div class="fixed top-[53px] w-full z-40 bg-gray-900 text-white overflow-hidden py-0.5 border-b-2 border-gray-900 text-xs">
+        <div class="whitespace-nowrap animate-marquee font-display py-0.5">
             <span class="mx-4">STATUS: AMAN • KETINGGIAN AIR: 45 CM • CURAH HUJAN: RINGAN • BMKG MADIUN: BERAWAN • LOKASI: POS PANTAU KALI PIRING</span>
             <span class="mx-4">STATUS: AMAN • KETINGGIAN AIR: 45 CM • CURAH HUJAN: RINGAN • BMKG MADIUN: BERAWAN • LOKASI: POS PANTAU KALI PIRING</span>
         </div>
@@ -76,7 +76,7 @@
         <canvas id="diorama-canvas" class="absolute inset-0 w-full h-full block z-0"></canvas>
 
         <!-- Layer 10: UI Hero di depan, pointer-events-none kecuali tombol/link/kartu -->
-        <div class="relative z-10 min-h-[100vh] flex flex-col justify-between pointer-events-none px-6 md:px-12 pt-28 md:pt-36 pb-8">
+        <div class="relative z-10 min-h-[100vh] flex flex-col justify-between pointer-events-none px-6 md:px-12 pt-24 md:pt-28 pb-8">
             
             <!-- Zona Kiri Atas: Judul Stiker Retro -->
             <div class="self-start max-w-xs">
