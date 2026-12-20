@@ -194,29 +194,21 @@ function initDiorama() {
 // ---------- BACKGROUND (pepohonan rimbun & area sawah latar belakang) ----------
 const leafMats = [mat(0x2f9e44), mat(0x37b24d), mat(0x40c057)];
 const trunkMat = mat(0x8b5a2b);
-const fieldMat = mat(0x5aa843);
-const fieldWaterMat = mat(0x74c0fc);
 
 // Barisan pohon rimbun di latar belakang (z = -8)
-for (let i = -14; i <= 14; i += 2.2) {
+for (let i = -14; i <= 14; i += 3.4) {
+  // Geser sedikit agar tidak tepat di atas titik genap
+  const px = i + (i % 2 === 0 ? 0.5 : 0);
   // Abaikan area tengah agar tidak ada pohon masuk ke jalur sungai
-  if (Math.abs(i) < 4.5) continue;
-  const h = 1.6 + ((i * 3) % 4) * 0.4;
+  if (Math.abs(px) < 4.5) continue;
+  const h = 2.0 + ((i * 3) % 4) * 0.5;
   // Batang
-  box(i, h / 2, -8, 0.4, h, 0.4, trunkMat);
-  // Daun (voxel berumpuk)
+  box(px, h / 2, -8, 0.35, h, 0.35, trunkMat);
+  // Daun (voxel berumpuk, lebih lebar & berlayer agar terlihat seperti pohon, bukan kotak)
   const leafM = leafMats[Math.abs(Math.round(i)) % leafMats.length];
-  box(i, h + 0.6, -8, 1.8, 1.2, 1.8, leafM);
-  box(i, h + 1.4, -8, 1.2, 0.8, 1.2, leafM);
-}
-
-// Petak sawah terasering di latar belakang (z = -6)
-for (let i = -12; i <= 12; i += 4) {
-  box(i, 0.1, -6, 3.6, 0.2, 2.0, fieldMat);
-  // Sedikit air di petak sawah
-  if (Math.abs(i) % 8 === 0) {
-    box(i, 0.15, -6, 2.8, 0.1, 1.4, fieldWaterMat);
-  }
+  box(px, h + 0.5, -8, 2.0, 1.4, 2.0, leafM);
+  box(px, h + 1.5, -8, 1.4, 1.0, 1.4, leafM);
+  box(px + 0.6, h + 2.0, -8, 0.9, 0.7, 0.9, leafM);
 }
 
 // Awan putih lembut di langit
