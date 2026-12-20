@@ -56,27 +56,6 @@ function initDiorama() {
   // ROAD in front (Jl. Sri Sedani)
   box(0, -0.1, 7.5, 30, 0.2, 5, roadMat);
 
-  // ROAD extensi ke kiri & kanan jembatan (sejalan sumbu x, sejajar dengan jembatan)
-  // Sayap kiri & kanan sungai, dari z = -7.5 sampai 7.5
-  // Lebar 3.0 (z: -1.5 s/d 1.5) agar pas dengan deck jembatan (z: -1 s/d 1)
-  // x dari tepi tanggul (±4.5) sampai tepi diorama (±13)
-  // Tinggi disamakan dengan deck jembatan (y=-0.09) agar MULUS nyambung
-  box(-8.5, -0.09, 0, 8.5, 0.2, 3.0, roadMat);  // sayap kiri  (x: -12.75 s/d -4.25, nyambung ke ujung deck -4)
-  box(8.5, -0.09, 0, 8.5, 0.2, 3.0, roadMat);    // sayap kanan (x: 4.25 s/d 12.75, nyambung ke ujung deck 4)
-
-  // MARKA JALAN (garis putus-putus kuning di tengah jalan, sejalan x-axis)
-  const laneMat = mat(0xffd43b);
-  // Garis tengah di front road (z=7.5)
-  for (let i = -13; i <= 13; i += 2.5) {
-    box(i, -0.02, 7.5, 1.4, 0.03, 0.15, laneMat);
-  }
-  // Garis tengah di sayap kiri & kanan (sejalan dengan jembatan, z=0)
-  for (let i = -12; i <= 12; i += 2.5) {
-    // Abaikan area tengah yang sudah tertutup deck jembatan & sungai
-    if (i > -4 && i < 4) continue;
-    box(i, -0.06, 0, 1.4, 0.03, 0.15, laneMat);
-  }
-
   // Stone river embankments
   box(-4.5, 0, 0, 1.5, 3.0, 15, stoneMat);
   box(4.5, 0, 0, 1.5, 3.0, 15, stoneMat);
@@ -97,7 +76,7 @@ function initDiorama() {
 
   // ---------- SUNGAI (biru mengalir - pas mengisi celah tanggul) ----------
   const riverMat = mat(0x4aa3e0, { transparent: true, opacity: 0.92 });
-  box(0, -0.15, 0, 7.5, 0.4, 15, riverMat);
+  box(0, -0.15, 0, 7.4, 0.4, 15, riverMat);
   // arus: strip terang bergerak
   const flowMat = mat(0x8fd0f0, { transparent: true, opacity: 0.55 });
   const strips = [];
@@ -114,63 +93,53 @@ function initDiorama() {
   const steelDark = mat(0x606060); // dark gray structure
   const concreteDark = mat(0xb8b8b0); // concrete pillar color
 
-  // Pilar beton jembatan yang kokoh - abutment tepi + 4 pilar sungai
-  // Tinggi disesuaikan agar DEK JEMBATAN SETARA DENGAN BADAN JALAN (y≈0)
-  // sehingga sayap jalan di kiri & kanan benar-benar nyambung ke jembatan.
-  const abutmentW = 0.6;
-  box(-3.6, -0.1, 0, abutmentW, 1.6, 1.4, concreteDark); // abutment kiri
-  box(3.6, -0.1, 0, abutmentW, 1.6, 1.4, concreteDark);  // abutment kanan
-  // Pilar sungai (4 pier, menembus air sampai dek)
-  box(-2.7, -0.05, 0, 0.75, 1.5, 0.9, concreteDark); // pier 1
-  box(-0.9, -0.05, 0, 0.75, 1.5, 0.9, concreteDark); // pier 2
-  box(0.9, -0.05, 0, 0.75, 1.5, 0.9, concreteDark);  // pier 3
-  box(2.7, -0.05, 0, 0.75, 1.5, 0.9, concreteDark);   // pier 4
+  // Pilar beton jembatan yang lebih kokoh
+  const abutmentWidth = 0.5;
+  box(-3.7, 0.2, 0, abutmentWidth, 2.0, 1.0, concreteDark); // left abutment
+  box(3.7, 0.2, 0, abutmentWidth, 2.0, 1.0, concreteDark); // right abutment
+  box(-1.8, 0.2, 0, abutmentWidth, 2.0, 0.6, concreteDark); // pier 1
+  box(1.8, 0.2, 0, abutmentWidth, 2.0, 0.6, concreteDark); // pier 2
+  box(0, 0.2, 0, abutmentWidth, 2.0, 0.6, concreteDark); // center pier
 
   // Bridge Main Structure (Truss)
-  // Base deck -- disamakan tepat dengan level badan jalan (y=-0.08, top=0.02) agar MULUS nyambung
-  box(0, -0.09, 0, 8.0, 0.2, 2.0, steelMat);
+  // Base deck
+  box(0, 1.2, 0, 8.0, 0.2, 2.0, steelMat);
 
-  // Truss verticals (left side) -- from deck bottom y=-0.1 to top rail y=0.1
+  // Truss verticals (left side)
   for (let i = -3; i <= 3; i++) {
-    box(i, 0.1, 0.9, 0.15, 0.2, 0.15, steelDark);
+    box(i, 1.8, 0.9, 0.15, 0.4, 0.15, steelDark);
   }
-  // Lower diagonals (left side) -- from deck bottom y=-0.1 to mid y=0.05
+  // Truss diagonals (left side) - simplified as slanted boxes
   for (let i = -3; i < 3; i++) {
     const d = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.12, 0.12), steelDark);
-    d.position.set(i + 0.5, -0.1, 0.9);
+    d.position.set(i + 0.5, 2.1, 0.9);
     d.rotation.z = 0.3;
     root.add(d);
-    // Upper diagonal
     const d2 = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.12, 0.12), steelDark);
-    d2.position.set(i + 0.5, 0.5, 0.9);
+    d2.position.set(i + 0.5, 1.5, 0.9);
     d2.rotation.z = -0.3;
     root.add(d2);
   }
-  // Top rail (left side) -- at deck level
-  box(0, 0.1, 0.9, 8.0, 0.1, 0.1, steelDark);
+  // Top rail (left side)
+  box(0, 2.2, 0.9, 8.0, 0.1, 0.1, steelDark);
 
-  // Truss verticals (right side) -- from deck bottom y=-0.1 to top rail y=0.1
+  // Truss verticals (right side)
   for (let i = -3; i <= 3; i++) {
-    box(i, 0.1, -0.9, 0.15, 0.2, 0.15, steelDark);
+    box(i, 1.8, -0.9, 0.15, 0.4, 0.15, steelDark);
   }
-  // Lower diagonals (right side) -- from deck bottom y=-0.1 to mid y=0.05
+  // Truss diagonals (right side)
   for (let i = -3; i < 3; i++) {
     const d = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.12, 0.12), steelDark);
-    d.position.set(i + 0.5, -0.1, -0.9);
+    d.position.set(i + 0.5, 2.1, -0.9);
     d.rotation.z = -0.3;
     root.add(d);
-    // Upper diagonal
     const d2 = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.12, 0.12), steelDark);
-    d2.position.set(i + 0.5, 0.5, -0.9);
+    d2.position.set(i + 0.5, 1.5, -0.9);
     d2.rotation.z = 0.3;
     root.add(d2);
   }
-  // Top rail (right side) -- at deck level
-  box(0, 0.1, -0.9, 8.0, 0.1, 0.1, steelDark);
-
-  // Perpanjangan jalan (aspal) sedikit melewati ujung dek supaya nyambung mulus ke sayap jalan
-  box(-4.1, -0.09, 0, 0.5, 0.2, 2.0, roadMat);
-  box(4.1, -0.09, 0, 0.5, 0.2, 2.0, roadMat);
+  // Top rail (right side)
+  box(0, 2.2, -0.9, 8.0, 0.1, 0.1, steelDark);
 
   // ---------- PAGAR JALAN (Jl. Sri Sedani Style) ----------
   function roadFence(zOffset) {
@@ -227,23 +196,21 @@ const trunkMat = mat(0x8b5a2b);
 const fieldMat = mat(0x5aa843);
 const fieldWaterMat = mat(0x74c0fc);
 
-// Barisan pohon rimbun di latar belakang (z = -10, jauh ke belakang)
+// Barisan pohon rimbun di latar belakang (z = -8)
 for (let i = -14; i <= 14; i += 2.2) {
   // Abaikan area tengah agar tidak ada pohon masuk ke jalur sungai
-  if (Math.abs(i) < 6.5) continue;
+  if (Math.abs(i) < 4.5) continue;
   const h = 1.6 + ((i * 3) % 4) * 0.4;
   // Batang
-  box(i, h / 2, -10, 0.4, h, 0.4, trunkMat);
+  box(i, h / 2, -8, 0.4, h, 0.4, trunkMat);
   // Daun (voxel berumpuk)
   const leafM = leafMats[Math.abs(Math.round(i)) % leafMats.length];
-  box(i, h + 0.6, -10, 1.8, 1.2, 1.8, leafM);
-  box(i, h + 1.4, -10, 1.2, 0.8, 1.2, leafM);
+  box(i, h + 0.6, -8, 1.8, 1.2, 1.8, leafM);
+  box(i, h + 1.4, -8, 1.2, 0.8, 1.2, leafM);
 }
 
-// Petak sawah terasering di latar belakang (z = -6, hanya di sisi kiri & kanan, bukan tengah sungai)
+// Petak sawah terasering di latar belakang (z = -6)
 for (let i = -12; i <= 12; i += 4) {
-  // Abaikan area tengah agar tidak ada sawah/air masuk ke jalur sungai
-  if (Math.abs(i) < 6.5) continue;
   box(i, 0.1, -6, 3.6, 0.2, 2.0, fieldMat);
   // Sedikit air di petak sawah
   if (Math.abs(i) % 8 === 0) {
