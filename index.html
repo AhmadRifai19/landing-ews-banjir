@@ -174,24 +174,47 @@
         <section id="tiga-pilar" class="scroll-mt-24 mb-32">
             <span class="inline-block bg-blue-600 text-white border-2 border-slate-900 neo-shadow font-bold text-xs md:text-sm uppercase tracking-wider px-4 py-1.5 mb-6">02 • Tiga Pilar</span>
             <h2 class="font-display text-3xl md:text-4xl font-bold mb-10 uppercase tracking-tight">Satu Aliran, Tiga Lapisan Sistem</h2>
-            <div class="grid md:grid-cols-3 gap-8">
+            <div class="grid md:grid-cols-3 gap-8 md:gap-12 items-stretch relative">
+                <!-- Panah penghubung alur data (hanya desktop) -->
+                <div class="hidden md:flex absolute top-1/2 -translate-y-1/2 left-1/3 -translate-x-1/2 text-5xl font-display text-slate-300 select-none pointer-events-none">→</div>
+                <div class="hidden md:flex absolute top-1/2 -translate-y-1/2 left-2/3 -translate-x-1/2 text-5xl font-display text-slate-300 select-none pointer-events-none">→</div>
                 <!-- Pilar 01 -->
-                <div class="relative bg-white border-2 border-slate-900 p-8 neo-shadow">
-                    <div class="font-display text-xs font-bold uppercase tracking-wider text-blue-600 mb-2">Pilar 01</div>
-                    <h4 class="font-bold text-xl mb-4 font-display uppercase">Deteksi Real-Time</h4>
-                    <p class="text-gray-600 text-sm mb-2"><span class="font-bold">IoT &amp; Sensor</span> — ESP32 membaca ketinggian air dan kondisi lingkungan di titik pantau Kali Piring secara kontinu.</p>
+                <div class="relative bg-white border-2 border-slate-900 p-8 neo-shadow flex flex-col h-full z-10">
+                    <div>
+                        <div class="font-display text-xs font-bold uppercase tracking-wider text-blue-600 mb-2">Pilar 01</div>
+                        <h4 class="font-bold text-xl mb-4 font-display uppercase">Deteksi Real-Time</h4>
+                        <p class="text-gray-600 text-sm mb-6"><span class="font-bold">IoT &amp; Sensor</span> — ESP32 dan sensor ultrasonik waterproof JSN-SR04T mengukur jarak vertikal ke permukaan air Kali Piring secara kontinu, lengkap dengan indikator LED &amp; buzzer lokal di pos pantau.</p>
+                    </div>
+                    <div class="mt-auto pt-6 border-t border-slate-200 flex flex-wrap gap-2">
+                        <span class="px-2 py-1 border-2 border-slate-900 bg-slate-50 text-[10px] font-bold uppercase">ESP32</span>
+                        <span class="px-2 py-1 border-2 border-slate-900 bg-slate-50 text-[10px] font-bold uppercase">JSN-SR04T</span>
+                        <span class="px-2 py-1 border-2 border-slate-900 bg-slate-50 text-[10px] font-bold uppercase">LED/Buzzer</span>
+                    </div>
                 </div>
                 <!-- Pilar 02 -->
-                <div class="relative bg-white border-2 border-slate-900 p-8 neo-shadow">
-                    <div class="font-display text-xs font-bold uppercase tracking-wider text-blue-600 mb-2">Pilar 02</div>
-                    <h4 class="font-bold text-xl mb-4 font-display uppercase">Analisis Cerdas</h4>
-                    <p class="text-gray-600 text-sm mb-2"><span class="font-bold">Backend &amp; BMKG</span> — Server Rust (Axum &amp; Tokio) memproses data sensor dan menggabungkannya dengan prakiraan cuaca BMKG untuk menilai risiko luapan.</p>
+                <div class="relative bg-white border-2 border-slate-900 p-8 neo-shadow flex flex-col h-full">
+                    <div>
+                        <div class="font-display text-xs font-bold uppercase tracking-wider text-blue-600 mb-2">Pilar 02</div>
+                        <h4 class="font-bold text-xl mb-4 font-display uppercase">Analisis Cerdas</h4>
+                        <p class="text-gray-600 text-sm mb-6"><span class="font-bold">Backend &amp; BMKG</span> — Server Rust (Axum &amp; Tokio) memproses data jarak air dan menggabungkannya dengan prakiraan cuaca BMKG Madiun untuk menentukan status siaga (Aman, Waspada, Bahaya).</p>
+                    </div>
+                    <div class="mt-auto pt-6 border-t border-slate-200 flex flex-wrap gap-2">
+                        <span class="px-2 py-1 border-2 border-slate-900 bg-slate-50 text-[10px] font-bold uppercase">Rust</span>
+                        <span class="px-2 py-1 border-2 border-slate-900 bg-slate-50 text-[10px] font-bold uppercase">Axum</span>
+                        <span class="px-2 py-1 border-2 border-slate-900 bg-slate-50 text-[10px] font-bold uppercase">BMKG API</span>
+                    </div>
                 </div>
                 <!-- Pilar 03 -->
-                <div class="relative bg-white border-2 border-slate-900 p-8 neo-shadow">
-                    <div class="font-display text-xs font-bold uppercase tracking-wider text-blue-600 mb-2">Pilar 03</div>
-                    <h4 class="font-bold text-xl mb-4 font-display uppercase">Notifikasi Warga</h4>
-                    <p class="text-gray-600 text-sm mb-2"><span class="font-bold">Firebase &amp; Mobile</span> — Status disimpan di Firebase Realtime Database dan langsung dikirimkan ke aplikasi Flutter warga tanpa jeda panjang.</p>
+                <div class="relative bg-white border-2 border-slate-900 p-8 neo-shadow flex flex-col h-full">
+                    <div>
+                        <div class="font-display text-xs font-bold uppercase tracking-wider text-blue-600 mb-2">Pilar 03</div>
+                        <h4 class="font-bold text-xl mb-4 font-display uppercase">Notifikasi Warga</h4>
+                        <p class="text-gray-600 text-sm mb-6"><span class="font-bold">Firebase &amp; Mobile</span> — Data disinkronkan secara real-time melalui Firebase Realtime Database dan langsung memicu peringatan ke aplikasi Flutter warga tanpa jeda panjang.</p>
+                    </div>
+                    <div class="mt-auto pt-6 border-t border-slate-200 flex flex-wrap gap-2">
+                        <span class="px-2 py-1 border-2 border-slate-900 bg-slate-50 text-[10px] font-bold uppercase">Firebase RTDB</span>
+                        <span class="px-2 py-1 border-2 border-slate-900 bg-slate-50 text-[10px] font-bold uppercase">Flutter</span>
+                    </div>
                 </div>
             </div>
         </section>
