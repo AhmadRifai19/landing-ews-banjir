@@ -7,6 +7,15 @@ html, body {
     max-width: 100%;
 }
 
+/* Jika browser Anda mendukung, beri padding ekstra pada body agar konten 
+   tidak menempel pada scrollbar custom */
+@media (min-width: 1024px) {
+    body {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+}
+
 /* ===== SCROLL CAR ANIMATION ===== */
 /* Garis lengkung putus-putus di layer z-5 dengan opacity-30 (di bawah UI z-10) */
 .scroll-track {
@@ -110,6 +119,8 @@ html, body {
 html {
     scrollbar-width: thin;
     scrollbar-color: #0f172a #e2e8f0;
+    /* Memberi ruang di kiri dan kanan agar scrollbar tidak tumpang tindih */
+    scrollbar-gutter: stable both-edges;
 }
 
 /* WebKit (Chrome, Edge, Safari) */
