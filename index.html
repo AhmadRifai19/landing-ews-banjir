@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Komunitas — Landing Page</title>
+  <meta name="description" content="Landing page komunitas">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Poppins:wght@400;500;600&family=Pixelify+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  <!-- Lenis: smooth scroll library (sama seperti di GDGoC IPB) -->
+  <script src="https://unpkg.com/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+  
+  <link rel="stylesheet" href="css/style.css?v=2">
+</head>
+<body>
+  <!-- ===== LOADING SCREEN ===== -->
+  <div id="loader">
+    <div class="loader-content">
+      <div class="loader-logo">LOGO</div>
+      <div class="loader-progress">
+        <div class="loader-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== NAVIGATION ===== -->
+  <header class="nav" id="nav">
+    <div class="nav-inner">
+      <a href="#" class="nav-logo">LOGO</a>
+      <button class="nav-toggle" aria-label="Buka menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <nav class="nav-menu">
+        <a href="#tentang">Tentang</a>
+        <a href="#misi">Misi</a>
+        <a href="#program">Program</a>
+        <a href="#jadwal">Jadwal</a>
+        <a href="#bergabung">Bergabung</a>
+        <a href="#" class="nav-cta">Gabung Discord</a>
+      </nav>
+    </div>
+  </header>
+
+<!-- ===== SCROLL CAR TRACK (absolute di document, child langsung dari body) ===== -->
+<div class="scroll-track" aria-hidden="true">
+  <svg class="scroll-track-svg" width="100%" height="100%">
+    <!-- Garis aspal yang melengkung (S-curve) -->
+    <path class="scroll-track-line" fill="none" stroke="var(--card-border)" stroke-width="6" stroke-linecap="round" stroke-dasharray="8 8" />
+  </svg>
+  <div class="scroll-car" id="scrollCar">
+    <div class="car-body">
+      <div class="car-window"></div>
+    </div>
+    <div class="car-wheel front"></div>
+    <div class="car-wheel back"></div>
+  </div>
+</div>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero">
+    <div class="hero-content">
+      <p class="hero-tag">KOMUNITAS MAHASISWA</p>
+      <h1 class="hero-title">Belajar bareng<br><span>Komunitas Kamu</span></h1>
+      <p class="hero-sub">Kumpulan mahasiswa untuk belajar coding, desain, dan teknologi lewat sesi praktik, proyek tim, dan diskusi bersama mentor.</p>
+      <div class="hero-actions">
+        <a href="#bergabung" class="btn btn-primary">Cara Bergabung</a>
+        <a href="#program" class="btn btn-ghost">Lihat Program</a>
+      </div>
+    </div>
+    <div class="hero-art">
+      <div class="hero-art-placeholder">
+        <div class="cloud"></div>
+        <div class="cloud"></div>
+        <div class="cloud"></div>
+        <div class="campus-building">
+          <div class="window"></div>
+          <div class="window"></div>
+          <div class="window"></div>
+          <div class="window"></div>
+          <div class="window"></div>
+          <div class="window"></div>
+          <div class="window"></div>
+          <div class="window"></div>
+          <div class="window"></div>
+          <div class="door"></div>
+        </div>
+        <div class="tree"></div>
+        <div class="tree"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TENTANG / KENALAN ===== -->
+  <section class="chapter" id="tentang">
+    <div class="chapter-content">
+      <p class="chapter-number">01</p>
+      <h2 class="chapter-title">Kenalan dengan Kami</h2>
+      <p class="chapter-desc">
+        Komunitas ini berdiri untuk mewadahi mahasiswa yang ingin belajar bersama.
+        Kami percaya belajar paling efektif saat dilakukan bareng-bareng.
+      </p>
+      <div class="about-grid">
+        <div class="about-card">
+          <h3>Pelajari</h3>
+          <p>Sesi belajar bersama, kelas interaktif, dan pendampingan mentor untuk topik coding dan teknologi.</p>
+        </div>
+        <div class="about-card">
+          <h3>Praktik</h3>
+          <p>Proyek tim nyata dengan deadline, dari ide sampai rilis. Bangun portofolio bareng.</p>
+        </div>
+        <div class="about-card">
+          <h3>Kompetisi</h3>
+          <p>Ikut kompetisi internal dan eksternal. Asah skill sambil berburu prestasi.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MISI ===== -->
+  <section class="chapter chapter-alt" id="misi">
+    <div class="chapter-content">
+      <p class="chapter-number">02</p>
+      <h2 class="chapter-title">Tiga Misi, Satu Perjalanan</h2>
+      <p class="chapter-desc">Apa yang kami kejar selama satu tahun ke depan.</p>
+      <div class="misi-grid">
+        <div class="misi-card">
+          <span class="misi-icon">📚</span>
+          <h3>Mengajar & Belajar</h3>
+          <p>Ruang aman untuk ngulik teknologi baru bareng, dari nol sampai mahir.</p>
+        </div>
+        <div class="misi-card">
+          <span class="misi-icon">🤝</span>
+          <h3>Menjembatani</h3>
+          <p>Menyambungkan anggota dengan mentor, industri, dan peluang kolaborasi.</p>
+        </div>
+        <div class="misi-card">
+          <span class="misi-icon">🚀</span>
+          <h3>Memacu</h3>
+          <p>Mendorong anggota untuk konsisten, berani mencoba, dan berdampak.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PROGRAM ===== -->
+  <section class="chapter" id="program">
+    <div class="chapter-content">
+      <p class="chapter-number">03</p>
+      <h2 class="chapter-title">Pilih Jalurmu</h2>
+      <p class="chapter-desc">Mau belajar, bikin, atau ikut kompetisi? Semua ada di sini.</p>
+      <div class="program-tabs">
+        <div class="tab-group">
+          <button class="tab-btn active" data-tab="belajar">Belajar</button>
+          <button class="tab-btn" data-tab="bikin">Bikin</button>
+          <button class="tab-btn" data-tab="kompetisi">Kompetisi</button>
+        </div>
+        <div class="tab-panel active" data-panel="belajar">
+          <h3>Kelas & Workshop</h3>
+          <ul class="program-list">
+            <li>Web Development Dasar</li>
+            <li>Dasar AI & Machine Learning</li>
+            <li>UI/UX Design Fundamentals</li>
+            <li>Cloud & DevOps</li>
+          </ul>
+        </div>
+        <div class="tab-panel" data-panel="bikin">
+          <h3>Proyek & Build</h3>
+          <ul class="program-list">
+            <li>Hackathon Internal</li>
+            <li>Proyek Tim 4-6 orang</li>
+            <li>Mentoring 1-on-1</li>
+            <li>Portfolio Review</li>
+          </ul>
+        </div>
+        <div class="tab-panel" data-panel="kompetisi">
+          <h3>Tech League & Kompetisi</h3>
+          <ul class="program-list">
+            <li>Tech League (turnamen internal)</li>
+            <li>Pendampingan kompetisi eksternal</li>
+            <li>Apresiasi prestasi</li>
+            <li>Sharing session pemenang</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== JADWAL / TIMELINE ===== -->
+  <section class="chapter chapter-alt" id="jadwal">
+    <div class="chapter-content">
+      <p class="chapter-number">04</p>
+      <h2 class="chapter-title">Setahun Bersama Kami</h2>
+      <p class="chapter-desc">Jadwal besar setahun ke depan. Indikator hari ini akan otomatis update.</p>
+      <div class="timeline" id="timeline">
+        <!-- Diisi oleh JavaScript -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MINI-GAME ===== -->
+  <section class="chapter" id="game">
+    <div class="chapter-content">
+      <p class="chapter-number">05</p>
+      <h2 class="chapter-title">Sedang Menyiapkan Dino…</h2>
+      <p class="chapter-desc">Sambil nunggu, main dulu! Lompat sebelum dino nabrak kaktus.</p>
+      <div class="game-wrapper">
+        <canvas id="gameCanvas" width="700" height="200"></canvas>
+        <p class="game-hint">Tekan <kbd>SPACE</kbd> atau tap untuk lompat. Skor: <span id="gameScore">0</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CTA BERGABUNG ===== -->
+  <section class="chapter" id="bergabung">
+    <div class="chapter-content">
+      <p class="chapter-number">06</p>
+      <h2 class="chapter-title">Jadi Bagian dari Kami</h2>
+      <p class="chapter-desc">
+        Temukan teman belajar, ikuti kegiatan teknologi, dan kembangkan proyekmu bersama komunitas.
+      </p>
+      <div class="cta-box">
+        <a href="#" class="btn btn-primary btn-lg">Gabung Server Discord</a>
+        <form class="member-form" onsubmit="return false">
+          <input type="text" placeholder="Nama">
+          <input type="email" placeholder="Email">
+          <button type="submit">Daftar Member</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-links">
+        <a href="#">Instagram</a>
+        <a href="#">Discord</a>
+        <a href="#">Privasi</a>
+        <a href="#">Syarat Penggunaan</a>
+      </div>
+      <p class="footer-copy">© 2026 Komunitas. Semua hak dilindungi.</p>
+    </div>
+  </footer>
+
+  <script src="js/app.js?v=2"></script>
+</body>
+</html>
