@@ -743,13 +743,16 @@
         // ---------- RESIZE ----------
         function resize() {
             const ratio = window.devicePixelRatio || 1;
-            canvas.width = canvas.clientWidth * ratio;
-            canvas.height = canvas.clientHeight * ratio;
+            const w = canvas.parentElement.clientWidth || 960;
+            const h = canvas.parentElement.clientHeight || 380;
+            canvas.width = w * ratio;
+            canvas.height = h * ratio;
             ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
             layout();
             if (!state.started) showStart();
         }
         window.addEventListener('resize', resize);
+        window.resizePatroliCanvas = resize;
 
         // ---------- INIT ----------
         layout();
