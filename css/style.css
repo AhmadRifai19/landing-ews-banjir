@@ -6,13 +6,14 @@ body {
 }
 
 /* ===== SCROLL CAR ANIMATION ===== */
+/* Garis lengkung putus-putus di layer z-5 dengan opacity-30 (di bawah UI z-10) */
 .scroll-track {
     position: absolute;
     left: 0;
     top: 0;
     width: 100vw;
     height: 100%;
-    z-index: 2;
+    z-index: 5;
     pointer-events: none;
     overflow: visible;
 }
@@ -21,6 +22,7 @@ body {
     width: 100%;
     height: 100%;
     display: block;
+    opacity: 0.3;
 }
 
 .scroll-car {
