@@ -99,6 +99,7 @@ function initDiorama() {
   // ---------- DETAIL TEPI SUNGAI (Batu & Tanaman Air / Lily Pad) ----------
   const rockMat = mat(0x52525b);
   const lilyMat = mat(0x2b8a3e);
+  const bushMat = mat(0x2f9e44);
   // Batu-batu di tepi tanggul
   [-3.8, 3.8, -4.0, 4.1].forEach((rx, idx) => {
     box(rx, -0.2, 4 + idx * 2.5, 0.6, 0.4, 0.5, rockMat);
@@ -107,6 +108,11 @@ function initDiorama() {
   [-2.2, 2.5, -1.2, 1.8].forEach((lx, idx) => {
     box(lx, -0.28, 5 + idx * 3.0, 0.7, 0.04, 0.7, lilyMat);
   });
+  // Semak-semak di tepi depan agar transisi mulus
+  for (let bx = -10; bx <= 10; bx += 2.2) {
+    if (Math.abs(bx) < 4.2) continue;
+    box(bx, 0.2, 7.2, 1.6, 0.8, 1.2, bushMat);
+  }
 
   // ---------- JEMBATAN (TRUSS BRIDGE - Jl. Sri Sedani Style) ----------
   const steelMat = mat(0x909090); // light gray metal
