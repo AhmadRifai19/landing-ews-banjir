@@ -156,7 +156,7 @@ function initDiorama() {
     }
   }
   roadFence(4.5); // Fence along road
-  roadFence(9.5); // Second fence row (far side of road)
+  // roadFence(9.5); // Second fence row (far side of road)  - removed to clear bottom area
 
   // ---------- MENARA MONITORING VOXEL ----------
   const towerMat = mat(0x9aa5b1);
