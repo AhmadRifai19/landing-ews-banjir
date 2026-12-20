@@ -420,13 +420,25 @@
         function layout() {
             const w = canvas.clientWidth;
             const h = canvas.clientHeight;
+            // Jika canvas belum ter-layout (panel tersembunyi), jangan racuni lanes.
+            if (!w || !h) return;
             const top = Math.floor(h * 0.30); // batas atas air
             const bottom = Math.floor(h * 0.92);
             lanes.length = 0;
             for (let i = 0; i < 3; i++) lanes.push(top + (i * (bottom - top)) / 2);
+            // Perahu selalu kembali ke lane tengah saat layout berubah,
+            // supaya tidak stuck di posisi lama (mis. setelah resize).
             if (!state.started) {
                 boat.targetY = lanes[1];
                 boat.y = lanes[1];
+            } else {
+                // Jika sedang main, snap perahu ke lane terdekat dari posisi y lama
+                const span = lanes[2] - lanes[0];
+                if (span > 0 && isFinite(boat.y)) {
+                    const idx = Math.max(0, Math.min(2, Math.round((boat.y - lanes[0]) / (span / 2))));
+                    boat.targetY = lanes[idx];
+                    boat.y = lanes[idx];
+                }
             }
         }
 
@@ -438,13 +450,16 @@
             const spawnGap = Math.max(0.55, 1.0 - state.score * 0.004);
             if (lastSpawn > spawnGap) {
                 lastSpawn = 0;
+                // Jangan spawn jika lanes belum dihitung (layout gagal / panel tersembunyi)
+                if (lanes.length < 3) return;
                 const laneIdx = Math.floor(Math.random() * 3);
                 const laneY = lanes[laneIdx];
+                const spawnX = (canvas.clientWidth || 960) + 20;
                 if (Math.random() < 0.65) {
                     const t = OB_TYPES[Math.floor(Math.random() * OB_TYPES.length)];
-                    obstacles.push({ x: canvas.clientWidth + 20, y: laneY, w: t.w, h: t.h, kind: t.kind });
+                    obstacles.push({ x: spawnX, y: laneY, w: t.w, h: t.h, kind: t.kind });
                 } else {
-                    items.push({ x: canvas.clientWidth + 20, y: laneY, w: 14, h: 14 });
+                    items.push({ x: spawnX, y: laneY, w: 14, h: 14 });
                 }
             }
         }
@@ -472,6 +487,9 @@
 
         // ---------- UPDATE ----------
         function update(dt) {
+            // Jaga-jaga: lanes belum dihitung (mis. resize saat panel tersembunyi).
+            // Panggil layout() lagi; kalau masih gagal, freeze frame sampai valid.
+            if (lanes.length < 3) { layout(); if (lanes.length < 3) return; }
             state.t += dt;
             // Perahu bergerak halus ke targetY (interpolasi)
             boat.y += (boat.targetY - boat.y) * Math.min(1, dt * 10);
@@ -525,6 +543,7 @@
 
         // ---------- RENDER ----------
         function draw() {
+            if (lanes.length < 3) return; // jangan render dengan lanes rusak
             const w = canvas.clientWidth, h = canvas.clientHeight;
             ctx.clearRect(0, 0, w, h);
             const ri = rainIntensity();
@@ -630,20 +649,21 @@
             // SKOR & HIGH
             ctx.fillStyle = '#fff'; ctx.fillText('SKOR ' + String(state.score).padStart(4,'0'), 10, 10);
             ctx.fillStyle = '#fbbf24'; ctx.fillText('HIGH ' + String(Math.max(state.highScore,state.score)).padStart(4,'0'), 10, 30);
-            // NYAWA
-            ctx.fillStyle = '#fff';
+            // NYAWA — posisi dinamis agar tidak overlap sensor box di layar sempit
+            const sensorW = 190;
+            const sensorX = Math.max(200, w - sensorW - 10); // minimal 200px dari kiri agar life boxes tak kena
+            const livesX = Math.min(150, sensorX - 160); // mulai life boxes sebelum sensor box
             for (let i = 0; i < 3; i++) {
                 ctx.fillStyle = i < state.lives ? '#ef4444' : '#3f4756';
-                ctx.fillRect(150 + i*18, 10, 14, 12);
+                ctx.fillRect(livesX + i*18, 10, 14, 12);
             }
             // SENSOR JSN-SR04T
             ctx.fillStyle = s.color;
-            const sx = w - 190;
-            ctx.fillRect(sx - 8, 6, 188, 30);
+            ctx.fillRect(sensorX - 8, 6, sensorW, 30);
             ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px monospace';
-            ctx.fillText('JSN-SR04T: ' + d + ' CM', sx, 14);
+            ctx.fillText('JSN-SR04T: ' + d + ' CM', sensorX, 14);
             ctx.fillStyle = blink ? '#fff' : s.color; ctx.font = 'bold 12px monospace';
-            ctx.fillText('STATUS: ' + s.label + (blink ? ' !' : ''), sx, 27);
+            ctx.fillText('STATUS: ' + s.label + (blink ? ' !' : ''), sensorX, 27);
         }
 
         // ---------- OVERLAY AWAL & GAME OVER ----------
@@ -677,7 +697,7 @@
             state.running = false; state.gameOver = true;
             state.highScore = Math.max(state.highScore, state.score);
             localStorage.setItem('patroli-highscore', String(state.highScore));
-            draw();
+            if (lanes.length >= 3) draw(); // jangan render dengan lanes rusak
             overlay('GAME OVER', [
                 'SKOR AKHIR: ' + state.score,
                 'HIGH SCORE: ' + state.highScore,
@@ -686,6 +706,9 @@
         }
         function startGame() {
             layout(); // pastikan lanes terisi (jaga-jaga panel baru tampil)
+            // Jika panel belum ter-layout (mis. resize terjadi saat tersembunyi),
+            // jangan start game — biarkan overlay stay supaya user tidak stuck.
+            if (lanes.length < 3) return;
             resetGame();
             state.started = true; state.gameOver = false; state.running = true;
         }
@@ -693,7 +716,7 @@
             state.score = 0; state.lives = 3; state.t = 0;
             obstacles.length = 0; items.length = 0; rain.length = 0; ripples.length = 0;
             lastSpawn = 0; state.invincibleUntil = 0;
-            boat.targetY = lanes[1]; boat.y = lanes[1];
+            if (lanes.length >= 3) { boat.targetY = lanes[1]; boat.y = lanes[1]; }
         }
 
         // ---------- LOOP ----------
@@ -706,8 +729,10 @@
 
         // ---------- INPUT ----------
         function move(dir) {
-            if (!state.running) return;
-            let lane = Math.round((boat.y - lanes[0]) / ((lanes[2]-lanes[0])/2));
+            if (!state.running || lanes.length < 3) return;
+            const span = lanes[2] - lanes[0];
+            if (!span || !isFinite(span)) return;
+            let lane = Math.round((boat.y - lanes[0]) / (span / 2));
             lane = Math.max(0, Math.min(2, lane + dir));
             boat.targetY = lanes[lane];
         }
@@ -749,22 +774,29 @@
 
         // ---------- RESIZE ----------
         function resize() {
+            // JANGAN layout jika panel game disembunyikan (clientWidth=0 akan meracuni lanes).
+            const visible = canvas.offsetWidth > 0 && canvas.offsetHeight > 0;
+            if (!visible) return;
             const ratio = window.devicePixelRatio || 1;
-            const w = canvas.clientWidth || 960;
-            const h = canvas.clientHeight || 380;
+            const w = canvas.clientWidth;
+            const h = canvas.clientHeight;
             canvas.width = w * ratio;
             canvas.height = h * ratio;
             ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
             layout();
-            if (!state.started) showStart();
+            // Redraw overlay sesuai state saat panel baru jadi visible:
+            // - belum pernah mulai / reset  -> overlay MULAI
+            // - game over                    -> overlay MAIN LAGI
+            if (!state.started || !state.running) showStart();
+            else if (state.gameOver) { state.running = false; endGame(); }
         }
         window.addEventListener('resize', resize);
         window.addEventListener('patroli-resize', resize);
         window.resizePatroliCanvas = resize;
 
         // ---------- INIT ----------
-        layout();
-        showStart();
+        layout(); // mungkin no-op (panel hidden) — akan dipanggil lagi oleh resize/patroli-resize
+        showStart(); // overlay digambar di canvas ber-dimensi default dulu; resize() akan re-draw
         requestAnimationFrame(loop);
     })();
     </script>
