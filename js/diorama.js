@@ -185,6 +185,38 @@ function initDiorama() {
   g.position.set(3.6, 0, 2.4); // tepi kanan sungai, tidak menghalangi jembatan
   root.add(g);
 
+// ---------- BACKGROUND (distant skyline + clouds) ----------
+// Distant buildings behind the bridge (z = -8) — varied heights, flat rooftops
+const wallMats = [mat(0xc9a66b), mat(0xb08968), mat(0xa3b18a), mat(0xcfc3a3)];
+const roofTopMat = mat(0x6b4f3a);
+const windowMat = mat(0x5b6a7a);
+let bIndex = 0;
+for (let i = -13; i <= 13; i += 2.6) {
+  const h = 2.2 + ((bIndex * 7) % 5) * 0.9;        // varied height
+  const w = 2.2 + ((bIndex * 3) % 3) * 0.4;
+  const wallM = wallMats[bIndex % wallMats.length];
+  // building body
+  box(i, h / 2, -8, w, h, 2.0, wallM);
+  // flat rooftop slab
+  box(i, h + 0.15, -8, w + 0.3, 0.3, 2.2, roofTopMat);
+  // a couple of window blocks on the facade
+  box(i - w * 0.2, h * 0.55, -6.95, 0.45, 0.5, 0.15, windowMat);
+  box(i + w * 0.2, h * 0.35, -6.95, 0.45, 0.5, 0.15, windowMat);
+  bIndex++;
+}
+
+// Soft blocky clouds drifting in the sky
+const cloudMat = mat(0xffffff, { transparent: true, opacity: 0.85 });
+function cloud(x, y, z, s) {
+  box(x, y, z, 2.4 * s, 0.5 * s, 1.4 * s, cloudMat);
+  box(x - 0.9 * s, y + 0.35 * s, z, 1.0 * s, 0.5 * s, 1.1 * s, cloudMat);
+  box(x + 0.8 * s, y + 0.3 * s, z, 1.1 * s, 0.45 * s, 1.1 * s, cloudMat);
+}
+cloud(-7, 6.5, -10, 1.0);
+cloud(-1.5, 7.6, -11, 0.85);
+cloud(6, 7.0, -10.5, 1.1);
+cloud(11, 6.2, -9.5, 0.8);
+
   // ---------- ANIMASI ----------
   const clock = new THREE.Clock();
   let mouse = { x: 0, y: 0 };
