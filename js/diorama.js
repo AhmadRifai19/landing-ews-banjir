@@ -49,29 +49,24 @@ function initDiorama() {
   const fencePostMat = mat(0xffffff);
   const stripeMat = mat(0x2563eb); // blue stripe
 
-  // Ground far out (grass banks) -- diperpanjang sampai menyentuh tanggul
-  box(-11, -0.5, 0, 12.5, 0.8, 20, groundMat);
-  box(11, -0.5, 0, 12.5, 0.8, 20, groundMat);
-
-  // ROAD in front (Jl. Sri Sedani) -- permukaan jalan di y = 0
-  box(0, -0.1, 7.5, 30, 0.2, 5, roadMat);
+  // Ground far out (grass banks) -- diperpanjang sampai tepi depan (dekat kamera)
+  box(-11, -0.5, 2, 12.5, 0.8, 24, groundMat);   // z: -10 .. 14
+  box(11, -0.5, 2, 12.5, 0.8, 24, groundMat);
 
   // ROAD sayap kiri & kanan, sejalan sumbu x (poros jembatan)
   // Permukaan sayap disamakan dengan permukaan dek jembatan (y = 0) agar MULUS nyambung
   box(-9, -0.1, 0, 10, 0.2, 2.0, roadMat);   // x: -14 .. -4
   box(9, -0.1, 0, 10, 0.2, 2.0, roadMat);    // x:   4 .. 14
 
-  // MARKA JALAN (garis putus-putus kuning)
+  // MARKA JALAN (garis putus-putus kuning) -- hanya di sayap jembatan
   const laneMat = mat(0xffd43b);
   for (let i = -13; i <= 13; i += 2.5) {
-    box(i, 0.01, 7.5, 1.4, 0.03, 0.15, laneMat);                       // jalan depan
-    if (Math.abs(i) > 4) box(i, 0.01, 0, 1.4, 0.03, 0.15, laneMat);    // sayap jembatan
+    if (Math.abs(i) > 4) box(i, 0.01, 0, 1.4, 0.03, 0.15, laneMat);
   }
 
-  // Stone river embankments -- dinding tebing rendah, puncak sedikit di bawah
-  // level jalan (y ≈ -0.2) agar tidak "menutupi" jalan & terlihat natural
-  box(-4.5, -0.9, 0, 1.5, 1.4, 15, stoneMat);
-  box(4.5, -0.9, 0, 1.5, 1.4, 15, stoneMat);
+  // Stone river embankments -- dinding tebing rendah
+  box(-4.5, -0.9, 2, 1.5, 1.4, 20, stoneMat);
+  box(4.5, -0.9, 2, 1.5, 1.4, 20, stoneMat);
 
   // ---------- TIANG LISTRIK (Utility Poles) ----------
   const poleMat = mat(0x374151);
@@ -87,20 +82,31 @@ function initDiorama() {
   pole(-8, -4);
   pole(8, -4);
 
-  // ---------- SUNGAI (biru mengalir - pas mengisi celah tanggul) ----------
-  // Permukaan air di y = -0.3, sedikit di bawah dek jembatan (y = -0.09)
+  // ---------- SUNGAI (biru mengalir - membentang dari belakang sampai depan kamera) ----------
   const riverMat = mat(0x4aa3e0, { transparent: true, opacity: 0.92 });
-  box(0, -0.3, 0, 7.5, 0.4, 15, riverMat);
+  box(0, -0.3, 2, 7.5, 0.4, 20, riverMat);
   // arus: strip terang bergerak
   const flowMat = mat(0x8fd0f0, { transparent: true, opacity: 0.55 });
   const strips = [];
-  for (let i = 0; i < 6; i++) {
-    const s = box(-2.5 + i * 1.0, -0.17, -5, 0.6, 0.05, 1.4, flowMat);
+  for (let i = 0; i < 8; i++) {
+    const s = box(-2.5 + (i % 5) * 1.2, -0.17, -8 + i * 2.5, 0.6, 0.05, 1.4, flowMat);
     s.userData.baseZ = s.position.z;
-    s.userData.speed = 0.9 + i * 0.2;
+    s.userData.speed = 0.9 + (i % 3) * 0.2;
     s.userData.offset = i * 1.1;
     strips.push(s);
   }
+
+  // ---------- DETAIL TEPI SUNGAI (Batu & Tanaman Air / Lily Pad) ----------
+  const rockMat = mat(0x52525b);
+  const lilyMat = mat(0x2b8a3e);
+  // Batu-batu di tepi tanggul
+  [-3.8, 3.8, -4.0, 4.1].forEach((rx, idx) => {
+    box(rx, -0.2, 4 + idx * 2.5, 0.6, 0.4, 0.5, rockMat);
+  });
+  // Daun teratai (lily pads) di permukaan air
+  [-2.2, 2.5, -1.2, 1.8].forEach((lx, idx) => {
+    box(lx, -0.28, 5 + idx * 3.0, 0.7, 0.04, 0.7, lilyMat);
+  });
 
   // ---------- JEMBATAN (TRUSS BRIDGE - Jl. Sri Sedani Style) ----------
   const steelMat = mat(0x909090); // light gray metal
