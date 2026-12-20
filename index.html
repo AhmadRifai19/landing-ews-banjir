@@ -406,15 +406,15 @@
         const lanes = []; // dihitung ulang saat resize
 
         // Objek rintangan & item
-        const obstacles = [];
+        let obstacles = [];
         const OB_TYPES = [
             { kind: 'log', w: 34, h: 12 },
             { kind: 'trash', w: 16, h: 16 },
             { kind: 'rock', w: 22, h: 16 },
         ];
-        const items = [];
-        const rain = []; // partikel hujan
-        const ripples = []; // riak air
+        let items = [];
+        let rain = []; // partikel hujan
+        let ripples = []; // riak air
 
         // ---------- RESIZE / HITUNG LANE ----------
         function layout() {
@@ -685,6 +685,7 @@
             ], 'MAIN LAGI', startGame, '#ef4444');
         }
         function startGame() {
+            layout(); // pastikan lanes terisi (jaga-jaga panel baru tampil)
             resetGame();
             state.started = true; state.gameOver = false; state.running = true;
         }
@@ -712,28 +713,35 @@
         }
         document.addEventListener('keydown', (e) => {
             if (e.code === 'Space') {
-                if (!state.started) { startGame(); }
-                else if (state.gameOver) { startGame(); }
+                if (!state.started || state.gameOver) { startGame(); }
                 e.preventDefault();
             }
             if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { move(-1); e.preventDefault(); }
             if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { move(1); e.preventDefault(); }
         });
         // Touch / mouse pada canvas
-        function canvasTap(clientY) {
+        function canvasTap(clientX, clientY) {
             const r = canvas.getBoundingClientRect();
-            const y = clientY - r.top;
-            // Kalo di overlay, cek tombol
+            const x = clientX - r.left;  // CSS px dari kiri canvas
+            const y = clientY - r.top;    // CSS px dari atas canvas
+            // Saat overlay (belum running / game over), cek tombol MULAI/MAIN LAGI
             if (!state.running && state._btn) {
-                if (y >= state._btn.y && y <= state._btn.y + state._btn.h) { state._btn.action(); return; }
+                if (x >= state._btn.x && x <= state._btn.x + state._btn.w &&
+                    y >= state._btn.y && y <= state._btn.y + state._btn.h) {
+                    state._btn.action();
+                    return;
+                }
+                // Klik di mana pun saat overlay => mulai (UX lebih baik)
+                state._btn.action();
+                return;
             }
-            if (!state.running) return;
             // Geser perahu ke lane terdekat
+            if (!state.running) return;
             let nearest = 0, best = 1e9;
             lanes.forEach((ly, i) => { const d = Math.abs(ly - y); if (d < best) { best = d; nearest = i; } });
             boat.targetY = lanes[nearest];
         }
-        canvas.addEventListener('pointerdown', (e) => canvasTap(e.clientY));
+        canvas.addEventListener('pointerdown', (e) => canvasTap(e.clientX, e.clientY));
         // Tombol sentuh ▲ / ▼
         document.querySelectorAll('[data-patrol]').forEach(b => {
             b.addEventListener('pointerdown', (e) => { e.preventDefault(); move(b.dataset.patrol === 'up' ? -1 : 1); });
