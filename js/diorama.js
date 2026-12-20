@@ -85,6 +85,14 @@ function initDiorama() {
   // ---------- SUNGAI (biru mengalir - membentang dari belakang sampai depan kamera) ----------
   const riverMat = mat(0x4aa3e0, { transparent: true, opacity: 0.92 });
   box(0, -0.3, 2, 7.5, 0.4, 20, riverMat);
+  // Ujung atas: ekor sungai mengecil (upstream tail) agar batas belakang natural
+  box(0, -0.32, -11, 5.5, 0.35, 2.0, riverMat);
+  box(0, -0.34, -12.5, 3.5, 0.3, 1.5, riverMat);
+  // Tanggul mengikuti ekor sungai
+  box(-3.2, -0.95, -11, 1.2, 1.3, 2.5, stoneMat);
+  box(3.2, -0.95, -11, 1.2, 1.3, 2.5, stoneMat);
+  box(-2.2, -1.0, -12.5, 1.0, 1.2, 1.8, stoneMat);
+  box(2.2, -1.0, -12.5, 1.0, 1.2, 1.8, stoneMat);
   // arus: strip terang bergerak
   const flowMat = mat(0x8fd0f0, { transparent: true, opacity: 0.55 });
   const strips = [];
@@ -114,8 +122,11 @@ function initDiorama() {
     box(bx, 0.2, 7.2, 1.6, 0.8, 1.2, bushMat);
   }
   // Semak-semak di sisi kiri dan kanan (menutup ujung samping)
+  // Tidak menutupi jalan: hanya di luar area sayap jalan (x: -14..14, z: -1..1)
   [-13.5, 13.5].forEach(sx => {
     for (let sz = -6; sz <= 8; sz += 2.5) {
+      // Skip area sayap jalan agar semak tidak menutupi jalan
+      if (sz >= -1.5 && sz <= 1.5) continue;
       box(sx, 0.3, sz, 1.2, 1.0, 2.0, bushMat);
     }
   });
