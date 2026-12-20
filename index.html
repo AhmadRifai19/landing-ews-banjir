@@ -6,7 +6,7 @@
     <title>EWS Banjir Kali Piring | Madiun</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css?v=14">
+    <link rel="stylesheet" href="css/style.css?v=15">
     <style>
         @keyframes marquee {
             0% { transform: translateX(0); }
@@ -244,13 +244,19 @@
                 <!-- Panel: Water Level Visual + Slider -->
                 <div class="mb-12">
                     <label class="block mb-4 font-display text-xl md:text-2xl font-bold uppercase">
-                        Ketinggian Air: <span id="slider-val" class="text-blue-400">45</span> CM
+                        JARAK AIR KE SENSOR: <span id="slider-val" class="text-blue-400">145</span> CM
                     </label>
                     <!-- Progress bar air yang berubah tinggi & warna secara halus -->
-                    <div class="w-full h-4 bg-gray-800 rounded-lg overflow-hidden mb-6 border border-gray-700">
-                        <div id="water-bar" class="h-full w-[18%] bg-emerald-500 transition-all duration-300 rounded-r-full"></div>
+                    <div class="w-full h-4 bg-gray-800 rounded-lg overflow-hidden mb-2 border border-gray-700">
+                        <div id="water-bar" class="h-full w-[27.5%] bg-emerald-500 transition-all duration-300 rounded-r-full"></div>
                     </div>
-                    <input type="range" min="0" max="250" value="45" id="water-slider"
+                    <div class="flex justify-between text-[10px] uppercase font-bold text-gray-500 mb-6">
+                        <span>0 cm (Bahaya)</span>
+                        <span>50 cm</span>
+                        <span>100 cm</span>
+                        <span>200 cm (Aman)</span>
+                    </div>
+                    <input type="range" min="0" max="200" value="145" id="water-slider"
                         class="w-full h-4 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-blue-500">
                 </div>
 
