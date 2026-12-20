@@ -58,8 +58,8 @@
     <!-- Running Ticker Status -->
     <div class="fixed top-[51px] w-full z-40 bg-gray-900 text-white overflow-hidden py-0.5 border-b-2 border-gray-900 text-xs">
         <div class="whitespace-nowrap animate-marquee font-display py-0.5">
-            <span class="ticker-phrase mx-4">STATUS: <span id="ticker-status">AMAN</span> • KETINGGIAN AIR: <span id="ticker-height">45</span> CM • CURAH HUJAN: RINGAN • BMKG MADIUN: BERAWAN • LOKASI: POS PANTAU KALI PIRING</span>
-            <span class="ticker-phrase mx-4">STATUS: <span id="ticker-status-2">AMAN</span> • KETINGGIAN AIR: <span id="ticker-height-2">45</span> CM • CURAH HUJAN: RINGAN • BMKG MADIUN: BERAWAN • LOKASI: POS PANTAU KALI PIRING</span>
+            <span class="ticker-phrase mx-4">STATUS: <span id="ticker-status">AMAN</span> • JARAK AIR KE SENSOR: <span id="ticker-height">145</span> CM • SENSOR: JSN-SR04T • BMKG MADIUN: BERAWAN • LOKASI: POS PANTAU KALI PIRING</span>
+            <span class="ticker-phrase mx-4">STATUS: <span id="ticker-status-2">AMAN</span> • JARAK AIR KE SENSOR: <span id="ticker-height-2">145</span> CM • SENSOR: JSN-SR04T • BMKG MADIUN: BERAWAN • LOKASI: POS PANTAU KALI PIRING</span>
         </div>
     </div>
 
@@ -120,8 +120,8 @@
                 <div class="justify-self-end flex flex-col items-end gap-4">
                     <div class="bg-white border-4 border-[#0f172a] neo-shadow p-4 md:p-5 pointer-events-auto">
                         <div class="text-right">
-                            <div class="text-[10px] uppercase font-bold text-gray-400 mb-1">TINGGI MUKA AIR</div>
-                            <div id="hero-height" class="text-3xl md:text-5xl font-bold font-display">45 CM</div>
+                            <div class="text-[10px] uppercase font-bold text-gray-400 mb-1">JARAK AIR KE SENSOR</div>
+                            <div id="hero-height" class="text-3xl md:text-5xl font-bold font-display">145 CM</div>
                         </div>
                         <div id="hero-status" class="bg-emerald-500 text-white font-bold px-4 py-2 border-2 border-[#0f172a] text-xs uppercase mt-2">AMAN</div>
                     </div>
@@ -146,28 +146,28 @@
                 <div class="relative bg-emerald-100 border-2 border-slate-900 p-8 neo-shadow">
                     <div class="absolute top-0 right-0 w-6 h-6 bg-emerald-500 border-2 border-slate-900"></div>
                     <div class="font-display text-2xl font-bold mb-4 text-emerald-800 uppercase">Aman</div>
-                    <div class="text-sm font-semibold mb-4 uppercase">Ketinggian: &lt; 100 CM</div>
-                    <div class="text-sm mb-2"><span class="font-bold">Kondisi:</span> Aliran sungai normal dan lancar.</div>
+                    <div class="text-sm font-semibold mb-4 uppercase">JARAK: ≥ 100 CM</div>
+                    <div class="text-sm mb-2"><span class="font-bold">Kondisi:</span> Permukaan air masih jauh dari sensor, aliran sungai normal dan lancar.</div>
                     <div class="text-sm text-gray-600"><span class="font-bold">Tindakan:</span> Tidak perlu evakuasi. Aktivitas harian berjalan seperti biasa.</div>
                 </div>
-                <!-- WASPADA (kuning/amber) -->
+                <!-- WASPADA / SIAGA (kuning/amber) -->
                 <div class="relative bg-amber-100 border-2 border-slate-900 p-8 neo-shadow">
                     <div class="absolute top-0 right-0 w-6 h-6 bg-amber-400 border-2 border-slate-900"></div>
                     <div class="font-display text-2xl font-bold mb-4 text-amber-700 uppercase">Waspada</div>
-                    <div class="text-sm font-semibold mb-4 uppercase">Ketinggian: 100–180 CM</div>
-                    <div class="text-sm mb-2"><span class="font-bold">Kondisi:</span> Debit air mulai naik signifikan.</div>
+                    <div class="text-sm font-semibold mb-4 uppercase">JARAK: 50 – 99 CM</div>
+                    <div class="text-sm mb-2"><span class="font-bold">Kondisi:</span> Permukaan air mulai naik mendekati sensor (< 100 cm).</div>
                     <div class="text-sm text-gray-600"><span class="font-bold">Tindakan:</span> Pantau notifikasi aplikasi, pindahkan barang elektronik &amp; dokumen penting ke tempat lebih tinggi.</div>
                 </div>
                 <!-- BAHAYA (merah) -->
                 <div class="relative bg-red-100 border-2 border-slate-900 p-8 neo-shadow">
                     <div class="absolute top-0 right-0 w-6 h-6 bg-red-500 border-2 border-slate-900"></div>
                     <div class="font-display text-2xl font-bold mb-4 text-red-700 uppercase">Bahaya</div>
-                    <div class="text-sm font-semibold mb-4 uppercase">Ketinggian: &gt; 180 CM</div>
-                    <div class="text-sm mb-2"><span class="font-bold">Kondisi:</span> Air mendekati batas tanggul dan berpotensi meluap.</div>
+                    <div class="text-sm font-semibold mb-4 uppercase">JARAK: < 50 CM</div>
+                    <div class="text-sm mb-2"><span class="font-bold">Kondisi:</span> Permukaan air sangat dekat dengan sensor (< 50 cm) dan berpotensi meluap.</div>
                     <div class="text-sm text-gray-600"><span class="font-bold">Tindakan:</span> Matikan aliran listrik bila perlu dan segera menuju titik evakuasi terdekat.</div>
                 </div>
             </div>
-            <p class="mt-8 text-sm text-gray-500 max-w-4xl leading-relaxed">Info: Batas ketinggian air diukur dari permukaan dasar sungai di Pos Pantau Kali Piring (sekitar jembatan Jl. Rd. Sutomo) dan diperbarui secara berkala bersama data cuaca BMKG.</p>
+            <p class="mt-8 text-sm text-gray-500 max-w-4xl leading-relaxed">Info: Pengukuran menggunakan sensor ultrasonik waterproof JSN-SR04T yang membaca jarak vertikal dari sensor ke permukaan air di Pos Pantau Kali Piring (sekitar jembatan Jl. Rd. Sutomo), dilengkapi indikator LED/buzzer lokal dan sinkronisasi data cuaca BMKG.</p>
         </section>
 
         <!-- Section 02: Tiga Pilar (Cara Kerja / Arsitektur Sistem) -->
@@ -282,8 +282,8 @@
     </footer>
 
     <script src="js/three.min.js"></script>
-    <script src="js/app.js?v=13"></script>
-    <script src="js/diorama.js?v=28"></script>
+    <script src="js/app.js?v=14"></script>
+    <script src="js/diorama.js?v=29"></script>
     <script>
         const slider = document.getElementById('water-slider');
         const sliderVal = document.getElementById('slider-val');
@@ -297,16 +297,16 @@
 
         // ---------- Sinkronisasi real-time: slider -> panel simulasi, Hero Section & Ticker Bar ----------
         function getStatus(val) {
-            if (val < 100) {
+            if (val >= 100) {
                 return {
                     level: 'Aman',
                     simClass: 'bg-emerald-500 text-white',
                     heroClass: 'bg-emerald-500 text-white',
                     barClass: 'water-bar-aman',
                     simDesc: 'Kondisi aman. Tidak ada risiko luapan air saat ini.',
-                    tindakan: 'Kondisi normal. Warga tetap beraktivitas seperti biasa namun tetap memantau informasi cuaca.',
+                    tindakan: 'Tidak perlu evakuasi. Aktivitas harian berjalan seperti biasa.',
                 };
-            } else if (val < 180) {
+            } else if (val >= 50) {
                 return {
                     level: 'Waspada',
                     simClass: 'bg-amber-400 text-slate-900',
@@ -332,7 +332,7 @@
 
             // 1. Panel simulasi: angka cm & pill status
             sliderVal.innerText = val;
-            const pct = Math.round((val / 250) * 100);
+            const pct = Math.min(100, Math.max(0, Math.round(((200 - val) / 200) * 100)));
             waterBar.style.width = pct + '%';
             waterBar.className = 'h-full rounded-r-full transition-all duration-300 ' + s.barClass;
             simBadge.innerText = s.level;
@@ -349,12 +349,12 @@
 
             // 4. Teks di Running Ticker Bar (kedua frasa agar loop tetap konsisten)
             tickerPhrases.forEach(ph => {
-                ph.innerHTML = 'STATUS: ' + s.level + ' • KETINGGIAN AIR: ' + val + ' CM • CURAH HUJAN: RINGAN • BMKG MADIUN: BERAWAN • LOKASI: POS PANTAU KALI PIRING';
+                ph.innerHTML = 'STATUS: ' + s.level + ' • JARAK AIR KE SENSOR: ' + val + ' CM • SENSOR: JSN-SR04T • BMKG MADIUN: BERAWAN • LOKASI: POS PANTAU KALI PIRING';
             });
         }
 
         slider.addEventListener('input', (e) => updateSim(parseInt(e.target.value)));
-        updateSim(45); // kondisi awal
+        updateSim(145); // kondisi awal
 
         // ---------- INTEGRASI DATA LIVE (Future-Ready) ----------
         // Contoh polling data live dari Firebase Realtime Database / REST API Rust (Axum).
