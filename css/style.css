@@ -124,15 +124,14 @@ html, body {
     pointer-events: none;
     z-index: 1;
 }
-/* pastikan seksi jadi container relatif & punya padding horizontal */
+/* pastikan seksi jadi container relatif */
 section[data-road] {
     position: relative;
-    padding-inline: 44px;
 }
 
-/* Jalur vertikal 28px di luar/tepi margin seksi */
-section[data-road="right"] .road-side { right: 0; left: auto; }
-section[data-road="left"] .road-side { left: 0; right: auto; }
+/* Jalur vertikal 28px di luar/tepi margin seksi (.road-side) */
+section[data-road="right"] .road-side { right: -36px; left: auto; }
+section[data-road="left"] .road-side { left: -36px; right: auto; }
 .road-side {
     position: absolute;
     top: 28px;
@@ -178,9 +177,9 @@ section[data-road="left"] .road-side { left: 0; right: auto; }
     background-color: #c9cfd2;
 }
 section[data-road="right"] .road-turn-in { left: 0; border-left: 1px solid #172d43; }
-section[data-road="right"] .road-turn-out { right: 0; border-right: 1px solid #172d43; }
+section[data-road="right"] .road-turn-out { right: -36px; border-right: 1px solid #172d43; }
 section[data-road="left"] .road-turn-in { right: 0; border-right: 1px solid #172d43; }
-section[data-road="left"] .road-turn-out { left: 0; border-left: 1px solid #172d43; }
+section[data-road="left"] .road-turn-out { left: -36px; border-left: 1px solid #172d43; }
 .road-turn-in { border-bottom: 1px solid #172d43; }
 .road-turn-out { border-top: 1px solid #172d43; }
 
