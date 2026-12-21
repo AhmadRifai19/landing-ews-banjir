@@ -952,18 +952,13 @@
                     const outX = side === 'right' ? right - half : left + half;
                     const topY = top + half;
 
-                    // ===== CHECK POINT (bulatan di sudut belokan) — relatif terhadap .journey =====
-                    // 1. Belokan masuk: di (outX, topY)
-                    const cpIn = document.createElement('div');
-                    cpIn.className = 'road-checkpoint';
-                    cpIn.style.transform = `translate(${outX}px, ${topY}px)`;
-                    journey.appendChild(cpIn);
-
-                    // 2. Belokan keluar: di (outX, bottom)
-                    const cpOut = document.createElement('div');
-                    cpOut.className = 'road-checkpoint';
-                    cpOut.style.transform = `translate(${outX}px, ${bottom}px)`;
-                    journey.appendChild(cpOut);
+                    // ===== CHECK POINT (di tengah-tengah section) =====
+                    const centerX = (left + right) / 2;
+                    const centerY = (top + bottom) / 2;
+                    const cp = document.createElement('div');
+                    cp.className = 'road-checkpoint';
+                    cp.style.transform = `translate(${centerX}px, ${centerY}px)`;
+                    journey.appendChild(cp);
 
                     // Segmen horizontal (road-top)
                     const hLen = Math.abs(outX - inX);
