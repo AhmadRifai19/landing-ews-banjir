@@ -128,14 +128,14 @@ section[data-road] {
     padding: calc(28px + 64px) calc(28px + clamp(24px, 4.4vw, 64px)) 80px;
 }
 
-/* Jalur vertikal 28px di tepi kiri/kanan kontainer seksi */
+/* Jalur vertikal 28px: diposisikan di LUAR seksi dengan gap besar */
 section[data-road="left"] .road-side {
-    left: 0;
+    left: -80px;
     right: auto;
 }
 section[data-road="right"] .road-side {
     left: auto;
-    right: 0;
+    right: -80px;
 }
 .road-side {
     position: absolute;
@@ -171,7 +171,7 @@ section[data-road="right"] .road-side {
     background-repeat: no-repeat;
 }
 
-/* Sudut belok 28x28 */
+/* Sudut belok 28x28 di ujung pita */
 .road-turn {
     position: absolute;
     top: 0;
@@ -180,6 +180,13 @@ section[data-road="right"] .road-side {
     background-color: #c9cfd2;
     border: 1px solid #172d43;
 }
+/* Posisi sudut disesuaikan dengan gap -80px */
+section[data-road="left"] .road-turn-out { left: -80px; border-left: 1px solid #172d43; }
+section[data-road="left"] .road-turn-in { right: 0; border-right: 1px solid #172d43; }
+section[data-road="right"] .road-turn-out { right: -80px; border-right: 1px solid #172d43; }
+section[data-road="right"] .road-turn-in { left: 0; border-left: 1px solid #172d43; }
+.road-turn-in { border-bottom: 1px solid #172d43; }
+.road-turn-out { border-top: 1px solid #172d43; }
 
 /* Mobil kecil */
 .road-car {
