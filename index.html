@@ -1012,8 +1012,8 @@
                 const docHeight = document.documentElement.scrollHeight - window.innerHeight;
                 const scrollY = window.scrollY;
                 const progress = docHeight > 0 ? scrollY / docHeight : 0;
-                // Offset 0.18 = perahu diam sampai scroll ~18% (habis section 1)
-                const rawT = (progress - 0.18) / 0.82;
+                // Offset 0.10 = perahu diam sampai scroll ~10%
+                const rawT = (progress - 0.10) / 0.90;
                 const targetT = Math.min(Math.max(rawT * 1.25, 0), 1);
                 smoothT = targetT;
                 let d = smoothT * totalLen;
