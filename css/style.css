@@ -115,8 +115,8 @@ html, body {
 }
 
 /* ===== ROAD ZIG-ZAG (ala GDGoC IPB) ===== */
-/* Layer per seksi (absolute, inset:0) dibangun JS. Jalur vertikal bergantian
-   kiri-kanan antar seksi, dihubungkan pita horizontal + sudut belok. */
+/* Layer per seksi (absolute inset:0) dibangun JS. Jalur vertikal diletakkan
+   di luar seksi/di margin samping agar tidak menabrak konten teks atau kartu di dalam seksi. */
 
 .road-layer {
     position: absolute;
@@ -124,14 +124,15 @@ html, body {
     pointer-events: none;
     z-index: 1;
 }
-/* pastikan seksi jadi container relatif */
+/* pastikan seksi jadi container relatif & punya padding horizontal */
 section[data-road] {
     position: relative;
+    padding-inline: 44px;
 }
 
-/* Jalur vertikal 28px di tepi kanan/kiri SEKSI (dapat left:0 atau right:0 per data-road) */
-section[data-road="right"] .road-side { right: 0; }
-section[data-road="left"] .road-side { left: 0; }
+/* Jalur vertikal 28px di luar/tepi margin seksi */
+section[data-road="right"] .road-side { right: -36px; }
+section[data-road="left"] .road-side { left: -36px; }
 .road-side {
     position: absolute;
     top: 28px;
@@ -153,8 +154,8 @@ section[data-road="left"] .road-side { left: 0; }
 .road-top {
     position: absolute;
     top: 0;
-    left: 28px;
-    right: 28px;
+    left: 44px;
+    right: 44px;
     height: 28px;
     background-color: #c9cfd2;
     border-block: 1px solid #172d43;
@@ -176,10 +177,10 @@ section[data-road="left"] .road-side { left: 0; }
     height: 28px;
     background-color: #c9cfd2;
 }
-section[data-road="right"] .road-turn-in { left: 0; border-left: 1px solid #172d43; }
-section[data-road="right"] .road-turn-out { right: 0; border-right: 1px solid #172d43; }
-section[data-road="left"] .road-turn-in { right: 0; border-right: 1px solid #172d43; }
-section[data-road="left"] .road-turn-out { left: 0; border-left: 1px solid #172d43; }
+section[data-road="right"] .road-turn-in { left: 16px; border-left: 1px solid #172d43; }
+section[data-road="right"] .road-turn-out { right: -36px; border-right: 1px solid #172d43; }
+section[data-road="left"] .road-turn-in { right: 16px; border-right: 1px solid #172d43; }
+section[data-road="left"] .road-turn-out { left: -36px; border-left: 1px solid #172d43; }
 .road-turn-in { border-bottom: 1px solid #172d43; }
 .road-turn-out { border-top: 1px solid #172d43; }
 

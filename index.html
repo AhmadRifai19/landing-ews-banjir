@@ -904,8 +904,7 @@
 
         // ---------- ROAD ZIG-ZAG (ala GDGoC IPB) ----------
         // Tiap seksi punya data-road="right" atau "left". Jalur vertikal
-        // (road-side) berada di tepi kanan/kiri seksi, dihubungkan oleh
-        // road-top (pita horizontal) dan road-turn (sudut belok) di atasnya.
+        // (road-side) berada di luar margin seksi agar tidak menabrak konten.
         (function initRoadZigZag() {
             const mobile = window.matchMedia('(max-width: 768px)');
             const sections = Array.from(document.querySelectorAll('[data-road]'));
@@ -923,29 +922,20 @@
                     return;
                 }
                 pts = [];
-                const docTop = window.scrollY;
 
                 sections.forEach((sec, i) => {
-                    const side = sec.getAttribute('data-road');
-                    const r = sec.getBoundingClientRect();
-                    const secTop = r.top + window.scrollY;
-                    const secHeight = r.height;
-
                     const layer = document.createElement('div');
                     layer.className = 'road-layer';
                     layer.setAttribute('aria-hidden', 'true');
 
-                    // 1. Road Top (pita horizontal di atas seksi)
                     const roadTop = document.createElement('div');
                     roadTop.className = 'road-top';
                     layer.appendChild(roadTop);
 
-                    // 2. Road Side (jalur vertikal seksi)
                     const roadSide = document.createElement('div');
                     roadSide.className = 'road-side';
                     layer.appendChild(roadSide);
 
-                    // 3. Road Turns (sudut belok kiri & kanan di atas seksi)
                     const turnIn = document.createElement('div');
                     turnIn.className = 'road-turn road-turn-in';
                     layer.appendChild(turnIn);
@@ -956,10 +946,14 @@
 
                     sec.appendChild(layer);
 
-                    // Hitung koordinat x pusat jalur vertikal dalam dokumen
-                    const sideLeft = roadSide.getBoundingClientRect().left + window.scrollX + 14; // 14 = 28/2
-                    pts.push({ x: sideLeft, y: secTop });
-                    pts.push({ x: sideLeft, y: secTop + secHeight });
+                    // Ambil koordinat pusat roadSide di dokumen
+                    const r = roadSide.getBoundingClientRect();
+                    const sideCenter = r.left + window.scrollX + r.width / 2;
+                    const secTop = sec.getBoundingClientRect().top + window.scrollY;
+                    const secHeight = sec.offsetHeight;
+
+                    pts.push({ x: sideCenter, y: secTop });
+                    pts.push({ x: sideCenter, y: secTop + secHeight });
                 });
 
                 segLens = [];
