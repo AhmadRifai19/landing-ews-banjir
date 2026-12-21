@@ -987,7 +987,8 @@
                 car.style.display = '';
             };
 
-            // Smooth car motion: perahu mengikuti scroll dengan damping
+            // Perahu journey: bergerak linear 1:1 dengan posisi scroll,
+            // tepat sampai titik finish saat scroll di ujung, tidak lag.
             let smoothT = 0;
             let carVisible = false;
 
@@ -1001,15 +1002,14 @@
                 if (yInJourney < -120 || yInJourney > maxY + 120) {
                     car.removeAttribute('data-heading');
                     carVisible = false;
+                    smoothT = 0;
                     return;
                 }
                 carVisible = true;
 
+                // Target t langsung, tanpa lag — perahu tepat di posisi scroll
                 const targetT = Math.min(Math.max(yInJourney / (maxY || 1), 0), 1);
-
-                // Damping: perahu mengejar target dengan kecepatan proporsional,
-                // tidak terlambat, tidak terlalu cepat — selalu selaras.
-                smoothT += (targetT - smoothT) * 0.18;
+                smoothT = targetT;
                 let d = smoothT * totalLen;
 
                 for (let i = 0; i < segments.length; i++) {
@@ -1029,36 +1029,14 @@
                 }
             };
 
-            // rAF loop: hanya aktif saat perahu terlihat & sedang "mengejar"
-            let rafLoop = null;
-            let loopActive = false;
-            const tick = () => {
-                placeCar();
-                // Tetap loop selama perahu belum sampai di target
-                const jRect2 = journey.getBoundingClientRect();
-                const vMid = window.innerHeight * 0.5;
-                const yIJ = vMid - jRect2.top;
-                const tgt = Math.min(Math.max(yIJ / (jRect2.height || 1), 0), 1);
-                if (carVisible && Math.abs(smoothT - tgt) > 0.002) {
-                    rafLoop = requestAnimationFrame(tick);
-                } else {
-                    rafLoop = null;
-                    loopActive = false;
-                }
-            };
-            const ensureLoop = () => {
-                if (!loopActive) {
-                    loopActive = true;
-                    rafLoop = requestAnimationFrame(tick);
-                }
-            };
-
+            let raf = null;
             const onScroll = () => {
-                ensureLoop();
+                if (raf) return;
+                raf = requestAnimationFrame(() => { placeCar(); raf = null; });
             };
             window.addEventListener('scroll', onScroll, { passive: true });
-            window.addEventListener('resize', () => { rebuild(); ensureLoop(); });
-            setTimeout(() => { rebuild(); ensureLoop(); }, 100);
+            window.addEventListener('resize', () => { rebuild(); placeCar(); });
+            setTimeout(() => { rebuild(); placeCar(); }, 100);
         })();
 
         // ---------- INTEGRASI DATA LIVE (Future-Ready) ----------
