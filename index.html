@@ -1024,7 +1024,9 @@
                 const yInJourney = viewMid - jRect.top;
                 const maxY = jRect.height;
 
-                if (yInJourney < -60 || yInJourney > maxY + 60) {
+                // Sembunyikan kapal hanya jika journey seluruhnya di luar viewport
+                const inView = jRect.bottom > 0 && jRect.top < window.innerHeight;
+                if (!inView) {
                     car.removeAttribute('data-heading');
                     carVisible = false;
                     smoothT = 0;
