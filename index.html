@@ -6,7 +6,7 @@
     <title>EWS Banjir Kali Piring | Madiun</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css?v=33">
+    <link rel="stylesheet" href="css/style.css?v=34">
     <style>
         @keyframes marquee {
             0% { transform: translateX(0); }
@@ -1094,13 +1094,16 @@
                 const scrollY = window.scrollY;
                 const progress = docHeight > 0 ? scrollY / docHeight : 0;
                 
-                // Jika di mobile, gunakan posisi vertikal perahu persis di titik sentuh/bawah layar (atau beri percepatan kali 1.6)
                 let targetT = 0;
                 if (mobile.matches) {
-                    const journeyTop = journey.offsetTop;
-                    const journeyHeight = journey.offsetHeight;
-                    const viewBottomInJourney = window.scrollY + window.innerHeight - journeyTop;
-                    targetT = Math.min(Math.max((viewBottomInJourney / journeyHeight) * 1.15, 0), 1);
+                    const pathTop = segments[0].y1;
+                    const pathBottom = segments[segments.length - 1].y2;
+                    const pathSpan = pathBottom - pathTop || 1;
+                    const focusY = scrollY + window.innerHeight * 0.55 - journey.offsetTop;
+                    const maxFocusY = docHeight + window.innerHeight * 0.55 - journey.offsetTop;
+                    const shortfall = Math.max(0, pathBottom - maxFocusY);
+                    const desiredY = focusY + Math.pow(progress, 2) * shortfall;
+                    targetT = Math.min(Math.max((desiredY - pathTop) / pathSpan, 0), 1);
                 } else {
                     const rawT = (progress - 0.10) / 0.90;
                     targetT = Math.min(Math.max(rawT * 1.25, 0), 1);
@@ -1132,6 +1135,18 @@
             };
             window.addEventListener('scroll', onScroll, { passive: true });
             window.addEventListener('resize', () => { rebuild(); placeCar(); });
+            window.addEventListener('load', () => { rebuild(); placeCar(); });
+            if (typeof ResizeObserver !== 'undefined') {
+                let roTimer = null;
+                const ro = new ResizeObserver(() => {
+                    if (roTimer) cancelAnimationFrame(roTimer);
+                    roTimer = requestAnimationFrame(() => {
+                        rebuild();
+                        placeCar();
+                    });
+                });
+                ro.observe(journey);
+            }
             setTimeout(() => { rebuild(); placeCar(); }, 100);
         })();
 

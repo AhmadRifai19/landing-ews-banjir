@@ -304,12 +304,28 @@ section[data-road="left"] .road-turn-out {
     .road-turn {
         display: none;
     }
-    /* Kapal & flag tetap tampil, ukurannya diperkecil */
+    /* Kapal & flag tetap tampil, ukurannya diperkecil tanpa CSS `scale`
+       (CSS `scale` berjalan sebelum `transform: translate()`, yang menggeser posisi Y) */
     .road-car {
-        scale: 0.6;
+        width: 26px;
+        height: 14px;
+        margin: -7px 0 0 -13px;
     }
     .road-checkpoint {
-        scale: 0.8;
+        width: 19px;
+        height: 19px;
+        margin: -9.5px 0 0 -9.5px;
+    }
+    .road-checkpoint::after {
+        font-size: 10px;
+    }
+    .road-checkpoint--finish {
+        width: 22px;
+        height: 22px;
+        margin: -11px 0 0 -11px;
+    }
+    .road-checkpoint--finish::after {
+        font-size: 11px;
     }
     .road-side,
     section[data-road="right"] .road-side,
@@ -331,7 +347,7 @@ section[data-road="left"] .road-turn-out {
 
 @keyframes river-flow-down-mobile {
     from { background-position: 50% 0; }
-    to { background-position: 50% 22px; }
+    to { background-position: 50% 18px; }
 }
 /* Firefox */
 html {
