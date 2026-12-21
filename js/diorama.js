@@ -8,8 +8,10 @@ function initDiorama() {
   scene.background = new THREE.Color(0xfdf7ec); // cream sky
   scene.fog = new THREE.Fog(0xfdf7ec, 24, 44);
 
-  const camera = new THREE.PerspectiveCamera(45, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
-  camera.position.set(0, 5, 14);
+  const aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
+  const isPortrait = aspect < 0.85;
+  const camera = new THREE.PerspectiveCamera(isPortrait ? 52 : 45, aspect, 0.1, 100);
+  camera.position.set(0, isPortrait ? 5.8 : 5, isPortrait ? 19 : 14);
   camera.lookAt(0, 2.5, 0);
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
@@ -141,23 +143,24 @@ function initDiorama() {
   // Dek jembatan sejajar permukaan jalan (top = 0) -> nyambung mulus dengan sayap jalan
   box(0, -0.1, 0, 8.0, 0.2, 2.0, steelMat);
 
-  // Truss verticals (kiri & kanan)
+  // Truss verticals (kiri & kanan, penuh dari dek y=0 sampai top rail y=0.9)
   for (let i = -3; i <= 3; i++) {
-    box(i, 0.5, 0.9, 0.15, 0.4, 0.15, steelDark);
-    box(i, 0.5, -0.9, 0.15, 0.4, 0.15, steelDark);
+    box(i, 0.45, 0.9, 0.15, 0.9, 0.15, steelDark);
+    box(i, 0.45, -0.9, 0.15, 0.9, 0.15, steelDark);
   }
-  // Truss diagonals (kiri & kanan)
+  // Truss diagonals (kiri & kanan, tepat menyambung antar tiang dari y=0 ke y=0.9)
+  const diagLen = Math.hypot(1.0, 0.9);
+  const diagAng = Math.atan2(0.9, 1.0);
   for (let i = -3; i < 3; i++) {
-    const mk = (y, z, rot) => {
-      const d = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.12, 0.12), steelDark);
-      d.position.set(i + 0.5, y, z);
+    const mk = (z, rot) => {
+      const d = new THREE.Mesh(new THREE.BoxGeometry(diagLen, 0.1, 0.1), steelDark);
+      d.position.set(i + 0.5, 0.45, z);
       d.rotation.z = rot;
       root.add(d);
     };
-    mk(0.8, 0.9, 0.3);
-    mk(0.2, 0.9, -0.3);
-    mk(0.8, -0.9, -0.3);
-    mk(0.2, -0.9, 0.3);
+    const dir = (i % 2 === 0) ? 1 : -1;
+    mk(0.9, dir * diagAng);
+    mk(-0.9, -dir * diagAng);
   }
   // Top rail (kiri & kanan)
   box(0, 0.9, 0.9, 8.0, 0.1, 0.1, steelDark);
@@ -309,10 +312,14 @@ cloud(11, 6.2, -9.5, 0.8);
     beacon.scale.setScalar(0.9 + 0.15 * pulse);
 
     // rotasi kamera halus mengikuti mouse
+    const curAspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
+    const baseY = curAspect < 0.85 ? 5.8 : 5;
+    const baseZ = curAspect < 0.85 ? 19 : 14;
     const targetX = mouse.x * 1.5;
-    const targetY = 5 - mouse.y * 1.5;
+    const targetY = baseY - mouse.y * 1.5;
     camera.position.x += (targetX - camera.position.x) * 0.04;
     camera.position.y += (targetY - camera.position.y) * 0.04;
+    camera.position.z += (baseZ - camera.position.z) * 0.06;
     camera.lookAt(0, 2.5, 0);
 
     renderer.render(scene, camera);
@@ -321,9 +328,11 @@ cloud(11, 6.2, -9.5, 0.8);
 
   // ---------- RESIZE ----------
   function resize() {
-    const w = canvas.clientWidth, h = canvas.clientHeight;
+    const w = canvas.clientWidth, h = Math.max(1, canvas.clientHeight);
+    const asp = w / h;
     renderer.setSize(w, h, false);
-    camera.aspect = w / h;
+    camera.fov = asp < 0.85 ? 52 : 45;
+    camera.aspect = asp;
     camera.updateProjectionMatrix();
   }
   window.addEventListener('resize', resize);

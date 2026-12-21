@@ -61,17 +61,28 @@
                 <a href="#simulasi" class="hover:underline">SIMULASI</a>
             </div>
 
-            <!-- CTA (kanan) -->
-            <a href="#simulasi" class="bg-gray-900 text-white px-4 py-1.5 border-2 border-gray-900 font-bold neo-shadow neo-shadow-hover transition-all uppercase text-xs tracking-wider">CEK STATUS</a>
+            <!-- CTA + Mobile Menu Toggle (kanan) -->
+            <div class="flex items-center gap-2">
+                <a href="#simulasi" class="bg-gray-900 text-white px-3 md:px-4 py-1.5 border-2 border-gray-900 font-bold neo-shadow neo-shadow-hover transition-all uppercase text-xs tracking-wider">CEK STATUS</a>
+                <button type="button" id="mobile-menu-btn" aria-label="Buka menu navigasi" aria-expanded="false" class="md:hidden w-8 h-8 bg-white border-2 border-gray-900 flex items-center justify-center font-bold text-base neo-shadow cursor-pointer">☰</button>
+            </div>
+        </div>
+        <!-- Dropdown Menu Mobile -->
+        <div id="mobile-menu" class="hidden md:hidden fixed top-[49px] left-0 right-0 bg-white border-b-2 border-gray-900 px-6 py-4 z-50 flex-col gap-3 font-semibold text-sm shadow-lg">
+            <a href="#tentang" class="mobile-nav-link block py-1.5 border-b border-gray-200">TENTANG</a>
+            <a href="#tiga-pilar" class="mobile-nav-link block py-1.5 border-b border-gray-200">CARA KERJA</a>
+            <a href="#pilih-jalur" class="mobile-nav-link block py-1.5 border-b border-gray-200">PILIH JALUR</a>
+            <a href="#simulasi" class="mobile-nav-link block py-1.5">SIMULASI</a>
         </div>
     </nav>
 
     <!-- Running Ticker Status -->
-    <div class="fixed top-[51px] w-full z-40 bg-gray-900 text-white overflow-hidden py-0.5 border-b-2 border-gray-900 text-xs">
+    <div class="fixed top-[49px] w-full z-40 bg-gray-900 text-white overflow-hidden py-0.5 border-b-2 border-gray-900 text-xs">
         <div class="whitespace-nowrap animate-marquee font-display py-0.5">
             <span class="ticker-phrase mx-4">STATUS: <span id="ticker-status">AMAN</span> • JARAK AIR KE SENSOR: <span id="ticker-height">145</span> CM • SENSOR: JSN-SR04T • BMKG MADIUN: BERAWAN • LOKASI: POS PANTAU KALI PIRING</span>
             <span class="ticker-phrase mx-4">STATUS: <span id="ticker-status-2">AMAN</span> • JARAK AIR KE SENSOR: <span id="ticker-height-2">145</span> CM • SENSOR: JSN-SR04T • BMKG MADIUN: BERAWAN • LOKASI: POS PANTAU KALI PIRING</span>
         </div>
+    </div>
     <!-- Hero Section: Diorama 3D Fullscreen, UI di depan layer -->
     <section class="relative w-full min-h-[100vh] overflow-hidden bg-[#fdf7ec] border-b-2 border-gray-900">
         <!-- Layer 0: Canvas 3D di belakang -->
@@ -82,12 +93,14 @@
             
             <!-- Zona Kiri Atas: Judul Stiker Retro -->
             <div class="self-start max-w-xs">
-                <div class="inline-block bg-[#1456f0] text-white border-2 border-[#0f172a] neo-shadow font-display font-bold text-2xl md:text-3xl uppercase px-4 py-2 -rotate-1">
-                    PANTAU KALI PIRING
-                </div>
-                <div class="inline-block bg-[#e5392c] text-white border-2 border-[#0f172a] neo-shadow font-display font-bold text-2xl md:text-3xl uppercase px-4 py-2 mt-2 rotate-1">
-                    LEBIH CEPAT.
-                </div>
+                <h1 class="m-0">
+                    <span class="inline-block bg-[#1456f0] text-white border-2 border-[#0f172a] neo-shadow font-display font-bold text-2xl md:text-3xl uppercase px-4 py-2 -rotate-1">
+                        PANTAU KALI PIRING
+                    </span>
+                    <span class="inline-block bg-[#e5392c] text-white border-2 border-[#0f172a] neo-shadow font-display font-bold text-2xl md:text-3xl uppercase px-4 py-2 mt-2 rotate-1">
+                        LEBIH CEPAT.
+                    </span>
+                </h1>
                 <p class="mt-4 bg-white/85 backdrop-blur-sm border-2 border-[#0f172a] neo-shadow px-4 py-3 text-sm md:text-base text-gray-900 leading-relaxed">
                     Peringatan dini luapan air sungai berbasis sensor IoT dan notifikasi real-time.
                 </p>
@@ -181,7 +194,7 @@
                         <div class="w-10 h-10 bg-blue-600 text-white border-2 border-slate-900 flex items-center justify-center font-bold">01</div>
                         <div class="font-display text-xs font-bold uppercase tracking-wider text-blue-600">Pilar 01</div>
                     </div>
-                    <h4 class="font-bold text-xl mb-4 font-display uppercase">Deteksi Real-Time</h4>
+                    <h3 class="font-bold text-xl mb-4 font-display uppercase">Deteksi Real-Time</h3>
                     <p class="text-gray-600 text-sm mb-6"><span class="font-bold">IoT &amp; Sensor</span> — ESP32 dan sensor ultrasonik waterproof JSN-SR04T mengukur jarak vertikal ke permukaan air Kali Piring secara kontinu, lengkap dengan indikator LED &amp; buzzer lokal di pos pantau.</p>
                     <div class="mt-auto pt-6 border-t border-slate-200 flex flex-wrap gap-2">
                         <span class="px-2 py-1 border-2 border-slate-900 bg-slate-50 text-[10px] font-bold uppercase">ESP32</span>
@@ -195,7 +208,7 @@
                         <div class="w-10 h-10 bg-amber-500 text-white border-2 border-slate-900 flex items-center justify-center font-bold">02</div>
                         <div class="font-display text-xs font-bold uppercase tracking-wider text-amber-600">Pilar 02</div>
                     </div>
-                    <h4 class="font-bold text-xl mb-4 font-display uppercase">Analisis Cerdas</h4>
+                    <h3 class="font-bold text-xl mb-4 font-display uppercase">Analisis Cerdas</h3>
                     <p class="text-gray-600 text-sm mb-6"><span class="font-bold">Backend &amp; BMKG</span> — Server Rust (Axum &amp; Tokio) memproses data jarak air dan menggabungkannya dengan prakiraan cuaca BMKG Madiun untuk menentukan status siaga (Aman, Waspada, Bahaya).</p>
                     <div class="mt-auto pt-6 border-t border-slate-200 flex flex-wrap gap-2">
                         <span class="px-2 py-1 border-2 border-slate-900 bg-white text-[10px] font-bold uppercase">Rust</span>
@@ -209,7 +222,7 @@
                         <div class="w-10 h-10 bg-emerald-500 text-white border-2 border-slate-900 flex items-center justify-center font-bold">03</div>
                         <div class="font-display text-xs font-bold uppercase tracking-wider text-emerald-600">Pilar 03</div>
                     </div>
-                    <h4 class="font-bold text-xl mb-4 font-display uppercase">Notifikasi Warga</h4>
+                    <h3 class="font-bold text-xl mb-4 font-display uppercase">Notifikasi Warga</h3>
                     <p class="text-gray-600 text-sm mb-6"><span class="font-bold">Firebase &amp; Mobile</span> — Data disinkronkan secara real-time melalui Firebase Realtime Database dan langsung memicu peringatan ke aplikasi Flutter warga tanpa jeda panjang.</p>
                     <div class="mt-auto pt-6 border-t border-slate-200 flex flex-wrap gap-2">
                         <span class="px-2 py-1 border-2 border-slate-900 bg-white text-[10px] font-bold uppercase">Firebase RTDB</span>
@@ -231,35 +244,35 @@
             </div>
             <div class="grid md:grid-cols-3 gap-8 md:gap-6">
                 <!-- Level 01: Warga -->
-                <a href="#" class="block border-2 border-slate-900 p-8 bg-slate-900 text-white neo-shadow neo-shadow-hover transition-all cursor-pointer group -rotate-1">
+                <a href="#simulasi" class="block border-2 border-slate-900 p-8 bg-slate-900 text-white neo-shadow neo-shadow-hover transition-all cursor-pointer group -rotate-1">
                     <div class="flex items-center justify-between mb-6">
                         <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Level 01</span>
                         <span class="text-4xl group-hover:scale-110 transition-transform">📱</span>
                     </div>
-                    <h4 class="font-bold text-xl mb-1 font-display uppercase">Warga</h4>
-                    <h5 class="font-bold text-sm text-blue-300 mb-4 uppercase tracking-wide">Aplikasi Mobile Flutter</h5>
+                    <h3 class="font-bold text-xl mb-1 font-display uppercase">Warga</h3>
+                    <h4 class="font-bold text-sm text-blue-300 mb-4 uppercase tracking-wide">Aplikasi Mobile Flutter</h4>
                     <p class="text-gray-400 text-sm mb-6">Pantau jarak permukaan air Kali Piring secara real-time, aktifkan notifikasi peringatan dini di HP, dan lihat panduan evakuasi.</p>
                     <span class="font-bold uppercase text-sm text-amber-400 group-hover:text-amber-300 group-hover:underline transition-colors">UNDUH / LIHAT APLIKASI →</span>
                 </a>
                 <!-- Level 02: Pemantau -->
-                <a href="#" class="block border-2 border-slate-900 p-8 bg-white neo-shadow neo-shadow-hover transition-all cursor-pointer group">
+                <a href="#simulasi" class="block border-2 border-slate-900 p-8 bg-white neo-shadow neo-shadow-hover transition-all cursor-pointer group">
                     <div class="flex items-center justify-between mb-6">
                         <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Level 02</span>
                         <span class="text-4xl group-hover:scale-110 transition-transform">📊</span>
                     </div>
-                    <h4 class="font-bold text-xl mb-1 font-display uppercase">Pemantau</h4>
-                    <h5 class="font-bold text-sm text-amber-600 mb-4 uppercase tracking-wide">Dashboard Monitoring</h5>
+                    <h3 class="font-bold text-xl mb-1 font-display uppercase">Pemantau</h3>
+                    <h4 class="font-bold text-sm text-amber-600 mb-4 uppercase tracking-wide">Dashboard Monitoring</h4>
                     <p class="text-gray-600 text-sm mb-6">Lihat grafik tren perubahan jarak air, riwayat peringatan dini, serta status koneksi sensor ESP32 di lapangan.</p>
                     <span class="font-bold underline uppercase text-sm text-blue-600 group-hover:text-blue-700">Buka Dashboard →</span>
                 </a>
                 <!-- Level 03: Developer -->
-                <a href="#" class="block border-2 border-slate-900 p-8 bg-blue-50 text-slate-900 neo-shadow neo-shadow-hover transition-all cursor-pointer group rotate-1">
+                <a href="#tiga-pilar" class="block border-2 border-slate-900 p-8 bg-blue-50 text-slate-900 neo-shadow neo-shadow-hover transition-all cursor-pointer group rotate-1">
                     <div class="flex items-center justify-between mb-6">
                         <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Level 03</span>
                         <span class="text-4xl group-hover:scale-110 transition-transform">💻</span>
                     </div>
-                    <h4 class="font-bold text-xl mb-1 font-display uppercase">Developer</h4>
-                    <h5 class="font-bold text-sm text-emerald-600 mb-4 uppercase tracking-wide">Dokumentasi Teknis</h5>
+                    <h3 class="font-bold text-xl mb-1 font-display uppercase">Developer</h3>
+                    <h4 class="font-bold text-sm text-emerald-600 mb-4 uppercase tracking-wide">Dokumentasi Teknis</h4>
                     <p class="text-gray-600 text-sm mb-6">Pelajari skema rangkaian ESP32 + JSN-SR04T, endpoint REST API Rust (Axum), dan struktur data Firebase.</p>
                     <span class="font-bold underline uppercase text-sm text-blue-600 group-hover:text-blue-700">Baca Dokumentasi →</span>
                 </a>
@@ -303,21 +316,21 @@
 
                 <!-- Panel: Water Level Visual + Slider -->
                 <div id="sim-panel-slider" class="mb-12">
-                    <div class="flex items-end justify-between mb-4">
-                        <label class="font-display text-xl md:text-2xl font-bold uppercase">
-                            Jarak Air ke Sensor: <span id="slider-val" class="text-blue-400">145</span> CM
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <label for="water-slider" class="font-display text-lg md:text-2xl font-bold uppercase">
+                            Jarak Air ke Sensor: <span id="slider-val" class="text-blue-400 whitespace-nowrap">145 CM</span>
                         </label>
-                        <div id="sim-badge" class="inline-block px-6 py-2 font-bold bg-emerald-500 text-white border-2 border-slate-900 uppercase">Aman</div>
+                        <div id="sim-badge" class="inline-block px-5 py-1.5 font-bold bg-emerald-500 text-white border-2 border-slate-900 uppercase text-sm">Aman</div>
                     </div>
-                    <!-- Progress bar air yang berubah tinggi & warna secara halus -->
+                    <!-- Progress bar air selaras 0..200 cm -->
                     <div class="w-full h-4 bg-gray-800 rounded-lg overflow-hidden mb-2 border border-gray-700">
-                        <div id="water-bar" class="h-full w-[27.5%] bg-emerald-500 transition-all duration-300 rounded-r-full"></div>
+                        <div id="water-bar" class="h-full w-[72.5%] bg-emerald-500 transition-all duration-300 rounded-r-full"></div>
                     </div>
-                    <div class="flex justify-between text-[10px] uppercase font-bold text-gray-500 mb-6">
-                        <span>0 cm (Bahaya)</span>
-                        <span>50 cm</span>
-                        <span>100 cm</span>
-                        <span>200 cm (Aman)</span>
+                    <div class="relative h-5 text-[10px] uppercase font-bold text-gray-500 mb-6">
+                        <span class="absolute left-0">0 cm (Bahaya)</span>
+                        <span class="absolute left-[25%] -translate-x-1/2">50 cm</span>
+                        <span class="absolute left-[50%] -translate-x-1/2">100 cm</span>
+                        <span class="absolute right-0">200 cm (Aman)</span>
                     </div>
                     <input type="range" min="0" max="200" value="145" id="water-slider"
                         class="w-full h-4 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-blue-500">
@@ -347,11 +360,11 @@
                 <!-- Panel: Status Sistem + Tindakan Warga -->
                 <div class="grid md:grid-cols-2 gap-8">
                     <div class="bg-gray-800 p-8 border-2 border-gray-700">
-                        <h4 class="font-bold mb-4 uppercase text-gray-500 text-xs tracking-widest">Status Sistem</h4>
+                        <h3 class="font-bold mb-4 uppercase text-gray-500 text-xs tracking-widest">Status Sistem</h3>
                         <p id="sim-desc" class="text-gray-300">Kondisi aman. Tidak ada risiko luapan air saat ini.</p>
                     </div>
                     <div class="bg-gray-800 p-8 border-2 border-gray-700">
-                        <h4 class="font-bold mb-4 uppercase text-gray-500 text-xs tracking-widest">Tindakan Warga</h4>
+                        <h3 class="font-bold mb-4 uppercase text-gray-500 text-xs tracking-widest">Tindakan Warga</h3>
                         <p id="tindakan-warga" class="text-gray-100 text-lg leading-relaxed">Tidak perlu evakuasi. Aktivitas harian berjalan seperti biasa.</p>
                     </div>
                 </div>
@@ -360,20 +373,95 @@
         </section>
     </main>
 
-    <footer class="bg-gray-100 py-16 border-t-2 border-gray-900 text-center relative z-10 px-6">
-        <div class="max-w-6xl mx-auto">
-            <div class="flex items-center justify-center gap-2 mb-8">
-                <img src="assets/logo@2x.png" alt="Logo EWS Banjir Kali Piring" class="w-9 h-9 object-contain" />
-                <span class="font-display font-bold text-xl tracking-tight uppercase">EWS Banjir Kali Piring</span>
+    <footer class="bg-slate-900 text-slate-300 py-16 border-t border-slate-800 relative z-10 px-6">
+        <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-10 mb-12 text-left">
+            <!-- Kolom 1: Brand / Info -->
+            <div class="md:col-span-2">
+                <div class="flex items-center gap-3 mb-4">
+                    <img src="assets/logo@2x.png" alt="Logo EWS Banjir Kali Piring" class="w-10 h-10 object-contain" />
+                    <span class="font-display font-bold text-lg tracking-wide text-white uppercase">EWS Banjir Kali Piring</span>
+                </div>
+                <p class="text-slate-400 text-sm max-w-md leading-relaxed mb-6">
+                    Sistem Peringatan Dini (Early Warning System) Luapan Air Kali Piring berbasis IoT, Pemrosesan Cloud Rust, dan Integrasi Data BMKG untuk Kabupaten Madiun.
+                </p>
+                <div class="text-xs text-slate-500 uppercase tracking-widest font-semibold">
+                    Pos Pantau Utama &middot; Kab. Madiun, Jawa Timur
+                </div>
             </div>
-            <p class="text-gray-500 max-w-2xl mx-auto mb-10">Kabupaten Madiun, Jawa Timur &middot; Dikembangkan dengan ESP32, Rust, Firebase &amp; Flutter.</p>
-            <div class="text-xs font-bold text-gray-400 uppercase tracking-widest">&copy; 2026 EWS Banjir Kali Piring &middot; Kab. Madiun</div>
+
+            <!-- Kolom 2: Tautan Navigasi -->
+            <div>
+                <h4 class="text-white font-display text-sm font-bold uppercase tracking-wider mb-4">Navigasi Utama</h4>
+                <ul class="space-y-2.5 text-sm">
+                    <li><a href="#tentang" class="text-slate-400 hover:text-white transition-colors">Tentang Sistem</a></li>
+                    <li><a href="#tiga-pilar" class="text-slate-400 hover:text-white transition-colors">Arsitektur &amp; Pilar</a></li>
+                    <li><a href="#pilih-jalur" class="text-slate-400 hover:text-white transition-colors">Pilih Jalur Akses</a></li>
+                    <li><a href="#simulasi" class="text-slate-400 hover:text-white transition-colors">Simulasi &amp; Minigame</a></li>
+                </ul>
+            </div>
+
+            <!-- Kolom 3: Dok & Kontak -->
+            <div>
+                <h4 class="text-white font-display text-sm font-bold uppercase tracking-wider mb-4">Dokumentasi &amp; Kontak</h4>
+                <ul class="space-y-2.5 text-sm mb-6">
+                    <li><a href="https://github.com/AhmadRifai19/landing-ews-banjir" target="_blank" rel="noopener noreferrer" class="text-slate-400 hover:text-white transition-colors flex items-center gap-2">Repitori GitHub</a></li>
+                    <li><a href="mailto:developer@ews-kalibanir.id" class="text-slate-400 hover:text-white transition-colors">Dukungan Teknis</a></li>
+                </ul>
+                <!-- Tombol back-to-top modern -->
+                <button id="back-to-top" class="inline-flex items-center gap-2 px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-md border border-slate-700 transition-all focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="Kembali ke atas">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>
+                    <span>Kembali ke Atas</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Garis Batas & Copyright -->
+        <div class="max-w-6xl mx-auto pt-8 border-t border-slate-800 flex flex-col md:flex-row justify-between items-center text-xs text-slate-500 gap-4">
+            <div>&copy; 2026 EWS Banjir Kali Piring &middot; Kabupaten Madiun. All rights reserved.</div>
+            <div class="flex items-center gap-4">
+                <span>ESP32</span>
+                <span>&bull;</span>
+                <span>JSN-SR04T</span>
+                <span>&bull;</span>
+                <span>Rust &amp; Firebase</span>
+            </div>
         </div>
     </footer>
 
+    <style>
+        #back-to-top {
+            opacity: 0;
+            transform: translateY(10px);
+            pointer-events: none;
+            transition: opacity 0.3s ease, transform 0.3s ease, background-color 0.2s ease;
+        }
+        #back-to-top.show {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+    </style>
+
+    <script>
+        // Tombol back-to-top muncul saat scroll > 350px dengan kelas 'show'
+        const backToTop = document.getElementById('back-to-top');
+        if (backToTop) {
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 350) {
+                    backToTop.classList.add('show');
+                } else {
+                    backToTop.classList.remove('show');
+                }
+            }, { passive: true });
+            
+            backToTop.addEventListener('click', () => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        }
+    </script>
+
     <script src="js/three.min.js"></script>
-    <script src="js/app.js?v=15"></script>
-    <script src="js/diorama.js?v=31"></script>
+    <script src="js/diorama.js?v=32"></script>
 
     <!-- =============== MINIGAME ARCADE: "PATROLI PERAHU KALI PIRING" =============== -->
     <script>
@@ -472,10 +560,11 @@
             return Math.min(1, Math.max(0, (state.score / 150)));
         }
 
-        // ---------- SENSOR JSN-SR04T (jarak turun seiring skor naik) ----------
+        // ---------- SENSOR JSN-SR04T (sinkron dengan slider awal, turun seiring skor naik) ----------
         function sensorDistance() {
-            // 145 CM awal; tiap 50 poin turun ~20 CM menuju BAHAYA
-            return Math.max(20, 145 - Math.floor(state.score / 50) * 20);
+            const sliderEl = document.getElementById('water-slider');
+            const base = sliderEl ? parseInt(sliderEl.value, 10) : 145;
+            return Math.max(20, base - Math.floor(state.score / 50) * 20);
         }
         function sensorLevel() {
             const d = sensorDistance();
@@ -641,17 +730,38 @@
         }
 
         function drawHUD(w) {
-            ctx.font = 'bold 14px monospace';
+            const narrow = w < 420;
             ctx.textBaseline = 'top';
             const d = sensorDistance(), s = sensorLevel();
             const blink = s.label === 'BAHAYA' && Math.floor(performance.now()/250)%2===0;
+
+            if (narrow) {
+                // Layout kompak 2 kolom untuk layar sempit agar tidak overlap/terpotong
+                ctx.font = 'bold 11px monospace';
+                ctx.fillStyle = '#fff'; ctx.fillText('SKOR ' + String(state.score).padStart(4,'0'), 8, 8);
+                ctx.fillStyle = '#fbbf24'; ctx.fillText('HIGH ' + String(Math.max(state.highScore,state.score)).padStart(4,'0'), 8, 22);
+                for (let i = 0; i < 3; i++) {
+                    ctx.fillStyle = i < state.lives ? '#ef4444' : '#3f4756';
+                    ctx.fillRect(8 + i * 16, 38, 12, 10);
+                }
+                const sensorW = Math.min(136, Math.floor(w * 0.52));
+                const sensorX = w - sensorW - 8;
+                ctx.fillStyle = s.color;
+                ctx.fillRect(sensorX, 8, sensorW, 30);
+                ctx.fillStyle = '#0f172a'; ctx.font = 'bold 10px monospace';
+                ctx.fillText('JSN: ' + d + ' CM', sensorX + 6, 12);
+                ctx.fillText(s.label + (blink ? ' !' : ''), sensorX + 6, 25);
+                return;
+            }
+
+            ctx.font = 'bold 14px monospace';
             // SKOR & HIGH
             ctx.fillStyle = '#fff'; ctx.fillText('SKOR ' + String(state.score).padStart(4,'0'), 10, 10);
             ctx.fillStyle = '#fbbf24'; ctx.fillText('HIGH ' + String(Math.max(state.highScore,state.score)).padStart(4,'0'), 10, 30);
-            // NYAWA — posisi dinamis agar tidak overlap sensor box di layar sempit
+            // NYAWA
             const sensorW = 190;
-            const sensorX = Math.max(200, w - sensorW - 10); // minimal 200px dari kiri agar life boxes tak kena
-            const livesX = Math.min(150, sensorX - 160); // mulai life boxes sebelum sensor box
+            const sensorX = Math.max(200, w - sensorW - 10);
+            const livesX = Math.min(150, sensorX - 160);
             for (let i = 0; i < 3; i++) {
                 ctx.fillStyle = i < state.lives ? '#ef4444' : '#3f4756';
                 ctx.fillRect(livesX + i*18, 10, 14, 12);
@@ -666,19 +776,28 @@
         }
 
         // ---------- OVERLAY AWAL & GAME OVER ----------
+        function setTouchControlsVisible(show) {
+            const touchEl = document.getElementById('patroli-touch');
+            if (touchEl) touchEl.style.display = show ? '' : 'none';
+        }
+
         function overlay(title, lines, btnLabel, btnAction, accent) {
             const w = canvas.width / (window.devicePixelRatio || 1), h = canvas.height / (window.devicePixelRatio || 1);
+            const narrow = w < 420;
+            setTouchControlsVisible(false);
             ctx.fillStyle = 'rgba(15,23,42,0.85)'; ctx.fillRect(0, 0, w, h);
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillStyle = accent || '#fbbf24'; ctx.font = 'bold 26px monospace';
-            ctx.fillText(title, w/2, h*0.30);
-            ctx.fillStyle = '#e2e8f0'; ctx.font = '14px monospace';
-            lines.forEach((ln, i) => ctx.fillText(ln, w/2, h*0.45 + i*22));
+            ctx.fillStyle = accent || '#fbbf24';
+            ctx.font = narrow ? 'bold 15px monospace' : 'bold 26px monospace';
+            ctx.fillText(title, w/2, h*0.28, w - 24);
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = narrow ? '11px monospace' : '14px monospace';
+            lines.forEach((ln, i) => ctx.fillText(ln, w/2, h*0.44 + i*(narrow ? 18 : 22), w - 24));
             // Tombol
-            const bw = 200, bh = 44, bx = w/2 - bw/2, by = h*0.68;
+            const bw = Math.min(200, w - 48), bh = 42, bx = w/2 - bw/2, by = h*0.68;
             ctx.fillStyle = '#2563eb'; ctx.fillRect(bx, by, bw, bh);
             ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(bx, by, bw, bh);
-            ctx.fillStyle = '#fff'; ctx.font = 'bold 16px monospace'; ctx.fillText(btnLabel, w/2, by + bh/2);
+            ctx.fillStyle = '#fff'; ctx.font = 'bold 15px monospace'; ctx.fillText(btnLabel, w/2, by + bh/2);
             ctx.textAlign = 'left'; ctx.textBaseline = 'top';
             state._btn = { x: bx, y: by, w: bw, h: bh, action: btnAction };
         }
@@ -709,6 +828,7 @@
             // jangan start game — biarkan overlay stay supaya user tidak stuck.
             if (lanes.length < 3) return;
             resetGame();
+            setTouchControlsVisible(true);
             state.started = true; state.gameOver = false; state.running = true;
         }
         function resetGame() {
@@ -874,12 +994,12 @@
             const s = getStatus(val);
 
             // 1. Panel simulasi: angka cm & pill status
-            sliderVal.innerText = val;
-            const pct = Math.min(100, Math.max(0, Math.round(((200 - val) / 200) * 100)));
+            sliderVal.innerText = val + ' CM';
+            const pct = Math.min(100, Math.max(0, Math.round((val / 200) * 100)));
             waterBar.style.width = pct + '%';
             waterBar.className = 'h-full rounded-r-full transition-all duration-300 ' + s.barClass;
             simBadge.innerText = s.level;
-            simBadge.className = 'inline-block px-6 py-2 font-bold border-2 border-slate-900 mb-6 uppercase ' + s.simClass;
+            simBadge.className = 'inline-block px-5 py-1.5 font-bold border-2 border-slate-900 uppercase text-sm ' + s.simClass;
             simDesc.innerText = s.simDesc;
 
             // 2. Kotak Tindakan Warga
@@ -898,6 +1018,22 @@
 
         slider.addEventListener('input', (e) => updateSim(parseInt(e.target.value)));
         updateSim(145); // kondisi awal
+
+        // ---------- MOBILE MENU TOGGLE ----------
+        (function initMobileMenu() {
+            const btn = document.getElementById('mobile-menu-btn');
+            const menu = document.getElementById('mobile-menu');
+            if (!btn || !menu) return;
+            const toggle = (open) => {
+                const isOpen = typeof open === 'boolean' ? open : menu.classList.contains('hidden');
+                menu.classList.toggle('hidden', !isOpen);
+                menu.classList.toggle('flex', isOpen);
+                btn.setAttribute('aria-expanded', String(isOpen));
+                btn.textContent = isOpen ? '✕' : '☰';
+            };
+            btn.addEventListener('click', () => toggle());
+            menu.querySelectorAll('.mobile-nav-link').forEach(a => a.addEventListener('click', () => toggle(false)));
+        })();
 
         // ---------- ROAD ZIG-ZAG (persis struktur GDGoC IPB) ----------
         (function initRoadZigZag() {
