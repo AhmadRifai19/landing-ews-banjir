@@ -1060,6 +1060,11 @@
                     journey.appendChild(car);
                 }
                 car.style.display = '';
+                // Pastikan perahu terlihat di mobile (set data-heading agar CSS .road-car[data-heading] aktif)
+                if (mobile.matches && car) {
+                    car.setAttribute('data-heading', 'down');
+                    car.style.visibility = 'visible';
+                }
             };
 
             // Perahu journey: bergerak linear 1:1 dengan posisi scroll,
