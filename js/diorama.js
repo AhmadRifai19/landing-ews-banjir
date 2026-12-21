@@ -297,7 +297,7 @@ cloud(11, 6.2, -9.5, 0.8);
     });
 
     // perahu patroli: melaju bolak-balik di ruas sungai terbuka (z 2.5..10.5), selaras bagian depan
-    const pp = (t * 0.55) % 16;
+    const pp = (t * 1.0) % 16;
     const boatZ = 2.5 + Math.min(pp, 16 - pp);
     const boatX = -1.8 + Math.sin(boatZ * 0.5) * 0.35;
     boatG.position.set(boatX, -0.2 + 0.04 * Math.sin(t * 2.1), boatZ);
