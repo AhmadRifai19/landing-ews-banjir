@@ -1007,12 +1007,14 @@
                 }
                 carVisible = true;
 
-                // Perahu journey: berbasis persentase scroll halaman total (0..1)
-                // dikali faktor kecepatan agar lebih cepat dan pasti mencapai finish.
+                // Perahu journey: baru mulai bergerak setelah scroll melewati section 1,
+                // sehingga selaras masuk section 2. Faktor 1.25 agar cukup cepat.
                 const docHeight = document.documentElement.scrollHeight - window.innerHeight;
                 const scrollY = window.scrollY;
                 const progress = docHeight > 0 ? scrollY / docHeight : 0;
-                const targetT = Math.min(Math.max(progress * 1.1, 0), 1);
+                // Offset 0.18 = perahu diam sampai scroll ~18% (habis section 1)
+                const rawT = (progress - 0.18) / 0.82;
+                const targetT = Math.min(Math.max(rawT * 1.25, 0), 1);
                 smoothT = targetT;
                 let d = smoothT * totalLen;
 
