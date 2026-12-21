@@ -6,7 +6,7 @@
     <title>EWS Banjir Kali Piring | Madiun</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css?v=24">
+    <link rel="stylesheet" href="css/style.css?v=25">
     <style>
         @keyframes marquee {
             0% { transform: translateX(0); }
@@ -984,11 +984,11 @@
                         // beri tahu CSS sisi jalur sebelumnya (untuk garis tepi sudut)
                         layer.setAttribute('data-from', sections[i - 1].getAttribute('data-road'));
                     } else {
-                        // seksi pertama: pita dari kiri sampai pusat jalur ini
+                        // seksi pertama: pita dari tepi kiri seksi ke pusat jalur ini
                         roadTop.style.left = '0px';
-                        roadTop.style.width = thisCenter + 'px';
+                        roadTop.style.width = (thisCenter - secLeftDoc) + 'px';
                         turnIn.style.display = 'none';
-                        turnOut.style.left = (thisCenter - 28) + 'px';
+                        turnOut.style.left = (thisCenter - secLeftDoc - 28) + 'px';
                         turnOut.style.display = '';
                         layer.setAttribute('data-from', 'top');
                     }
