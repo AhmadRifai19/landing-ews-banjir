@@ -114,7 +114,7 @@ html, body {
     50%, 100% { opacity: 0.35; }
 }
 
-/* ===== ROAD ZIG-ZAG (ala GDGoC IPB, final clean) ===== */
+/* ===== ROAD ZIG-ZAG (ala GDGoC IPB, persis referensi) ===== */
 .road-layer {
     position: absolute;
     inset: 0;
@@ -123,10 +123,12 @@ html, body {
 }
 section[data-road] {
     position: relative;
-    padding-inline: 88px;
+    width: min(1400px, 100% - 32px);
+    margin-inline: auto;
+    padding: calc(28px + 64px) calc(28px + clamp(24px, 4.4vw, 64px)) 80px;
 }
 
-/* Jalur vertikal di tepi seksi */
+/* Jalur vertikal 28px di tepi kiri/kanan kontainer seksi */
 section[data-road="left"] .road-side {
     left: 0;
     right: auto;
@@ -152,7 +154,7 @@ section[data-road="right"] .road-side {
     background-repeat: no-repeat;
 }
 
-/* Pita horizontal di atas seksi */
+/* Pita horizontal di atas seksi (road-top) */
 .road-top {
     position: absolute;
     top: 0;
@@ -169,7 +171,7 @@ section[data-road="right"] .road-side {
     background-repeat: no-repeat;
 }
 
-/* Sudut belok 28x28 di atas seksi */
+/* Sudut belok 28x28 */
 .road-turn {
     position: absolute;
     top: 0;
@@ -211,7 +213,10 @@ section[data-road="right"] .road-side {
 
 @media (max-width: 768px) {
     .road-layer, .road-car { display: none; }
-    section[data-road] { padding-inline: 0; }
+    section[data-road] {
+        width: 100%;
+        padding: 24px 16px;
+    }
 }
 
 /* Mobil kecil mengikuti jalur zig-zag (koordinat dokumen) */
