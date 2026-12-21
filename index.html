@@ -1089,14 +1089,19 @@
                 }
                 carVisible = true;
 
-                // Perahu journey: baru mulai bergerak setelah scroll melewati section 1,
-                // sehingga selaras masuk section 2. Faktor 1.25 agar cukup cepat.
+                // Perahu journey: bergerak linear dengan scroll.
                 const docHeight = document.documentElement.scrollHeight - window.innerHeight;
                 const scrollY = window.scrollY;
                 const progress = docHeight > 0 ? scrollY / docHeight : 0;
-                // Offset 0.10 = perahu diam sampai scroll ~10%
-                const rawT = (progress - 0.10) / 0.90;
-                const targetT = Math.min(Math.max(rawT * 1.25, 0), 1);
+                
+                // Jika di mobile, gunakan formula responsif tanpa jeda panjang agar sinkron dari awal
+                let targetT = 0;
+                if (mobile.matches) {
+                    targetT = Math.min(Math.max(progress * 1.15, 0), 1);
+                } else {
+                    const rawT = (progress - 0.10) / 0.90;
+                    targetT = Math.min(Math.max(rawT * 1.25, 0), 1);
+                }
                 smoothT = targetT;
                 let d = smoothT * totalLen;
 
