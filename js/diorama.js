@@ -212,6 +212,32 @@ function initDiorama() {
   g.position.set(3.6, 0, 2.4); // tepi kanan sungai, tidak menghalangi jembatan
   root.add(g);
 
+  // ---------- PERAHU PATROLI (voxel, melaju pelan di dalam jalur sungai) ----------
+  const hullMat = mat(0xf59e0b);
+  const cabinMat = mat(0xf8fafc);
+  const boatG = new THREE.Group();
+  // lambung
+  box(0, 0.0, 0, 1.6, 0.22, 0.6, hullMat, boatG);
+  // dek
+  box(0, 0.16, 0, 1.4, 0.08, 0.5, hullMat, boatG);
+  // kabin
+  box(0.35, 0.42, 0, 0.55, 0.45, 0.5, cabinMat, boatG);
+  // jendela kabin (kotak gelap)
+  box(0.35, 0.46, 0.28, 0.35, 0.18, 0.02, mat(0x1f2933), boatG);
+  // tiang radar kecil di belakang kabin
+  box(-0.6, 0.3, 0, 0.06, 0.3, 0.06, mat(0x374151), boatG);
+  // lampu hijau kecil di atas tiang
+  const boatLight = new THREE.Mesh(
+    new THREE.SphereGeometry(0.09, 8, 8),
+    new THREE.MeshBasicMaterial({ color: 0x39ff14 })
+  );
+  boatLight.position.set(-0.6, 0.5, 0);
+  boatG.add(boatLight);
+  const boatLight2 = new THREE.PointLight(0x39ff14, 0.6, 4);
+  boatLight2.position.set(-0.6, 0.55, 0);
+  boatG.add(boatLight2);
+  root.add(boatG);
+
 // ---------- BACKGROUND (pepohonan rimbun & area sawah latar belakang) ----------
 const leafMats = [mat(0x2f9e44), mat(0x37b24d), mat(0x40c057)];
 const trunkMat = mat(0x8b5a2b);
@@ -269,6 +295,13 @@ cloud(11, 6.2, -9.5, 0.8);
     strips.forEach((s) => {
       s.position.z = -6.5 + ((s.userData.baseZ + t * s.userData.speed + 6.5) % 13);
     });
+
+    // perahu patroli: melaju bolak-balik di ruas sungai terbuka (z 2.5..10.5), selaras bagian depan
+    const pp = (t * 0.55) % 16;
+    const boatZ = 2.5 + Math.min(pp, 16 - pp);
+    const boatX = -1.8 + Math.sin(boatZ * 0.5) * 0.35;
+    boatG.position.set(boatX, -0.2 + 0.04 * Math.sin(t * 2.1), boatZ);
+    boatG.rotation.y = -Math.cos(boatZ * 0.5) * 0.12 * (pp < 8 ? 1 : -1);
 
     // balon berkedip
     const pulse = 0.6 + 0.4 * Math.sin(t * 4);
