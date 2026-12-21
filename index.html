@@ -1094,10 +1094,10 @@
                 const scrollY = window.scrollY;
                 const progress = docHeight > 0 ? scrollY / docHeight : 0;
                 
-                // Jika di mobile, gunakan formula responsif tanpa jeda panjang agar sinkron dari awal
+                // Jika di mobile, gunakan formula responsif tanpa jeda dan faktor pengali lebih tinggi agar sinkron & tidak tertinggal
                 let targetT = 0;
                 if (mobile.matches) {
-                    targetT = Math.min(Math.max(progress * 1.15, 0), 1);
+                    targetT = Math.min(Math.max(progress * 1.35, 0), 1);
                 } else {
                     const rawT = (progress - 0.10) / 0.90;
                     targetT = Math.min(Math.max(rawT * 1.25, 0), 1);
