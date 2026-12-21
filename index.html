@@ -1094,16 +1094,14 @@
                 const scrollY = window.scrollY;
                 const progress = docHeight > 0 ? scrollY / docHeight : 0;
                 
-                // Jika di mobile, gunakan progress mentah 1:1 terhadap tinggi journey agar benar-benar persis menempel pada posisi scroll
+                // Jika di mobile, gunakan posisi vertikal perahu persis di tengah layar (viewport midpoint)
                 let targetT = 0;
                 if (mobile.matches) {
                     const journeyTop = journey.offsetTop;
                     const journeyHeight = journey.offsetHeight;
-                    const viewH = window.innerHeight;
-                    // Hitung seberapa jauh user scroll ke dalam area journey
-                    const scrolledInside = window.scrollY - journeyTop + (viewH * 0.3);
-                    const pJourney = Math.min(Math.max(scrolledInside / (journeyHeight - viewH * 0.5), 0), 1);
-                    targetT = pJourney;
+                    // Titik tengah layar saat ini di dalam koordinat journey
+                    const viewCenterInJourney = window.scrollY + (window.innerHeight * 0.5) - journeyTop;
+                    targetT = Math.min(Math.max(viewCenterInJourney / journeyHeight, 0), 1);
                 } else {
                     const rawT = (progress - 0.10) / 0.90;
                     targetT = Math.min(Math.max(rawT * 1.25, 0), 1);
