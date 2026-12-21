@@ -1,72 +1,18 @@
 /* Minimalist global styles */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
 html, body {
     background-color: #f8fafc;
     color: #0f172a;
-    overflow-x: hidden; /* cegah horizontal scrollbar dari elemen dekoratif */
+    overflow-x: hidden;
     width: 100%;
-    max-width: 100%;
+    margin: 0;
+    padding: 0;
 }
 
-/* Jika browser Anda mendukung, beri padding ekstra pada body agar konten 
-   tidak menempel pada scrollbar custom */
-@media (min-width: 1024px) {
-    body {
-        padding-left: 10px;
-        padding-right: 10px;
-    }
-}
-
-/* ===== SCROLL CAR ANIMATION ===== */
-/* Garis lengkung putus-putus di layer z-5 dengan opacity-30 (di bawah UI z-10) */
-.scroll-track {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 5;
-    pointer-events: none;
-    overflow: visible;
-}
-
-.scroll-track-svg {
-    width: 100%;
-    height: 100%;
-    display: block;
-    opacity: 0.3;
-}
-
-.scroll-car {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 44px;
-    height: 28px;
-    transform-origin: center;
-    z-index: 50;
-    pointer-events: none;
-    will-change: transform, left, top, opacity;
-    transition: opacity 0.3s ease-out;
-}
-
-.car-body {
-    background-color: #111827; /* Gray-900 */
-    border: 2px solid #000000;
-    width: 40px;
-    height: 24px;
-}
-
-.car-wheel {
-    position: absolute;
-    bottom: -6px;
-    width: 12px;
-    height: 12px;
-    background: #000000;
-    border-radius: 2px;
-}
-
-.car-wheel.front { left: 4px; }
-.car-wheel.back { right: 4px; }
+/* Hapus padding body agar hero 3D true full wide */
 
 /* ===== TAB / TOGGLE SIMULASI vs MINIGAME ===== */
 [data-sim-tab] {
@@ -114,154 +60,228 @@ html, body {
     50%, 100% { opacity: 0.35; }
 }
 
-/* ===== ROAD ZIG-ZAG (ala GDGoC IPB, persis referensi) ===== */
-.road-layer {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 1;
+/* ===== ALIRAN SUNGAI ZIG-ZAG (tema Kali Piring, struktur ala GDGoC IPB) ===== */
+.journey {
+    --road: 28px;
+    --road-fill: #38a3dc;
+    --road-ink: #172d43;
+    --road-dash: rgba(255, 255, 255, 0.72);
+    --road-pad: clamp(24px, 4.4vw, 64px);
+    --checker: repeating-conic-gradient(var(--road-ink) 0 25%, #e0f2fe 0 50%);
+    position: relative;
+    width: 100%;
+    background-color: #f8fafc;
 }
+
+/* Garis batas akhir di bagian bawah .journey */
+.journey::after {
+    content: "";
+    display: block;
+    height: 16px;
+    border-block: 1px solid var(--road-ink);
+    background: var(--checker) 0 0 / 16px 16px;
+}
+
 section[data-road] {
     position: relative;
     width: min(1400px, 100% - 32px);
     margin-inline: auto;
-    padding: calc(28px + 64px) calc(28px + clamp(24px, 4.4vw, 64px)) 80px;
+    margin-bottom: 0;
+    padding: calc(var(--road) + 72px) calc(var(--road) + var(--road-pad)) 96px;
 }
 
-/* Jalur vertikal 28px: diposisikan di LUAR seksi dengan gap besar */
-section[data-road="left"] .road-side {
-    left: -110px;
-    right: auto;
+section[data-road] > :not(.road-layer) {
+    position: relative;
+    z-index: 1;
 }
-section[data-road="right"] .road-side {
-    left: auto;
-    right: -110px;
-}
-.road-side {
+
+.road-layer {
     position: absolute;
-    top: 28px;
-    bottom: 0;
-    width: 28px;
-    background-color: #c9cfd2;
-    border-inline: 1px solid #172d43;
-    background-image: repeating-linear-gradient(
-        to bottom,
-        #f8fafc 0 16px,
-        transparent 16px 32px
-    );
-    background-size: 4px 100%;
-    background-position: 50% 0;
-    background-repeat: no-repeat;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
 }
 
-/* Pita horizontal di atas seksi (road-top) */
+.road-layer > span {
+    position: absolute;
+    background-color: var(--road-fill);
+}
+
+/* Pita air horizontal di atas seksi — menghubungkan jalur antar seksi */
 .road-top {
-    position: absolute;
     top: 0;
-    height: 28px;
-    background-color: #c9cfd2;
-    border-block: 1px solid #172d43;
-    background-image: repeating-linear-gradient(
-        to right,
-        #f8fafc 0 16px,
-        transparent 16px 32px
-    );
-    background-size: 100% 4px;
-    background-position: 0 50%;
-    background-repeat: no-repeat;
+    left: var(--road);
+    right: var(--road);
+    height: var(--road);
+    border-block: 1px solid var(--road-ink);
+    background-image:
+        repeating-linear-gradient(
+            90deg,
+            var(--road-dash) 0 18px,
+            transparent 18px 40px
+        ),
+        repeating-linear-gradient(
+            90deg,
+            transparent 0 14px,
+            rgba(224, 242, 254, 0.5) 14px 28px,
+            transparent 28px 44px
+        );
+    background-size: 40px 3px, 44px 2px;
+    background-position: 0 38%, 0 70%;
+    background-repeat: repeat-x;
+    animation: river-flow-right 1.6s linear infinite;
 }
 
-/* Sudut belok 28x28 di ujung pita - lebih halus */
+section[data-road="left"] .road-top {
+    animation-name: river-flow-left;
+}
+
+/* Jalur air vertikal di sisi dalam kiri/kanan seksi */
+.road-side {
+    top: var(--road);
+    bottom: 0;
+    width: var(--road);
+    border-inline: 1px solid var(--road-ink);
+    background-image:
+        repeating-linear-gradient(
+            to bottom,
+            var(--road-dash) 0 18px,
+            transparent 18px 40px
+        ),
+        repeating-linear-gradient(
+            to bottom,
+            transparent 0 14px,
+            rgba(224, 242, 254, 0.5) 14px 28px,
+            transparent 28px 44px
+        );
+    background-size: 3px 40px, 2px 44px;
+    background-position: 38% 0, 70% 0;
+    background-repeat: repeat-y;
+    animation: river-flow-down 1.6s linear infinite;
+}
+
+@keyframes river-flow-right {
+    from { background-position: 0 38%, 0 70%; }
+    to { background-position: 40px 38%, 44px 70%; }
+}
+
+@keyframes river-flow-left {
+    from { background-position: 0 38%, 0 70%; }
+    to { background-position: -40px 38%, -44px 70%; }
+}
+
+@keyframes river-flow-down {
+    from { background-position: 38% 0, 70% 0; }
+    to { background-position: 38% 40px, 70% 44px; }
+}
+
+/* Sudut belok 28x28 — tanpa garis internal, hanya tepi luar aliran */
 .road-turn {
-    position: absolute;
     top: 0;
-    width: 28px;
-    height: 28px;
-    background-color: #c9cfd2;
+    width: var(--road);
+    height: var(--road);
 }
-section[data-road="left"] .road-turn-out { left: -110px; }
-section[data-road="left"] .road-turn-in { right: 0; }
-section[data-road="right"] .road-turn-out { right: -110px; }
-section[data-road="right"] .road-turn-in { left: 0; }
 
-/* Mobil kecil */
+section[data-road="right"] .road-side,
+section[data-road="right"] .road-turn-out,
+section[data-road="left"] .road-turn-in {
+    right: 0;
+}
+
+section[data-road="left"] .road-side,
+section[data-road="left"] .road-turn-out,
+section[data-road="right"] .road-turn-in {
+    left: 0;
+}
+
+.road-turn-in {
+    border-bottom: 1px solid var(--road-ink);
+}
+
+section[data-road="right"] .road-turn-in {
+    border-left: 1px solid var(--road-ink);
+}
+
+section[data-road="left"] .road-turn-in {
+    border-right: 1px solid var(--road-ink);
+}
+
+.road-turn-out {
+    border-top: 1px solid var(--road-ink);
+}
+
+section[data-road="right"] .road-turn-out {
+    border-right: 1px solid var(--road-ink);
+}
+
+section[data-road="left"] .road-turn-out {
+    border-left: 1px solid var(--road-ink);
+}
+
+/* Kapal patroli top-down mengikuti aliran sungai zig-zag (koordinat .journey) */
 .road-car {
     position: absolute;
     top: 0;
     left: 0;
-    width: 28px;
-    height: 16px;
-    background: #2563eb;
-    border: 2px solid #0f172a;
+    width: 44px;
+    height: 24px;
+    margin: -12px 0 0 -22px;
     will-change: transform;
-    z-index: 2;
+    z-index: 5;
+    pointer-events: none;
+    visibility: hidden;
+    filter: drop-shadow(2px 2px rgba(23, 45, 67, 0.3));
 }
-.road-car-body {
-    position: absolute;
-    top: 2px;
-    left: 2px;
-    right: 2px;
-    height: 8px;
-    background: #3b82f6;
+.road-car[data-heading] {
+    visibility: visible;
 }
-.road-car-wheel {
-    position: absolute;
-    bottom: -4px;
-    width: 6px;
-    height: 6px;
-    background: #0f172a;
+.road-car svg {
+    display: block;
+    width: 100%;
+    height: 100%;
 }
-.road-car-wheel.front { left: 3px; }
-.road-car-wheel.back { right: 3px; }
 
+/* Mobile: 1 jalur vertikal ramping di sisi kiri (ala GDGoC IPB) */
 @media (max-width: 768px) {
-    .road-layer, .road-car { display: none; }
+    .journey {
+        --road: 12px;
+        --lane: 14px;
+    }
     section[data-road] {
         width: 100%;
-        padding: 24px 16px;
+        padding: 56px 20px 64px calc(var(--lane) + var(--road) + 18px);
+    }
+    .road-top,
+    .road-turn,
+    .road-car {
+        display: none;
+    }
+    .road-side,
+    section[data-road="right"] .road-side,
+    section[data-road="left"] .road-side {
+        top: 0;
+        left: var(--lane);
+        right: auto;
+        background-image: repeating-linear-gradient(
+            to bottom,
+            var(--road-dash) 0 10px,
+            transparent 10px 22px
+        );
+        background-size: 2px 22px;
+        background-repeat: repeat-y;
+        background-position: 50% 0;
+        animation: river-flow-down-mobile 1.4s linear infinite;
     }
 }
 
-/* Mobil kecil mengikuti jalur zig-zag (koordinat dokumen) */
-.road-car {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 28px;
-    height: 16px;
-    background: #2563eb;
-    border: 2px solid #0f172a;
-    will-change: transform;
-    z-index: 2;
-}
-.road-car-body {
-    position: absolute;
-    top: 2px;
-    left: 2px;
-    right: 2px;
-    height: 8px;
-    background: #3b82f6;
-}
-.road-car-wheel {
-    position: absolute;
-    bottom: -4px;
-    width: 6px;
-    height: 6px;
-    background: #0f172a;
-}
-.road-car-wheel.front { left: 3px; }
-.road-car-wheel.back { right: 3px; }
-
-/* Mobile: sembunyikan agar tidak sesak */
-@media (max-width: 768px) {
-    .road-layer, .road-car { display: none; }
+@keyframes river-flow-down-mobile {
+    from { background-position: 50% 0; }
+    to { background-position: 50% 22px; }
 }
 /* Firefox */
 html {
     scrollbar-width: thin;
     scrollbar-color: #0f172a #e2e8f0;
-    /* Memberi ruang di kiri dan kanan agar scrollbar tidak tumpang tindih */
-    scrollbar-gutter: stable both-edges;
 }
 
 /* WebKit (Chrome, Edge, Safari) */

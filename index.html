@@ -6,7 +6,7 @@
     <title>EWS Banjir Kali Piring | Madiun</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css?v=26">
+    <link rel="stylesheet" href="css/style.css?v=28">
     <style>
         @keyframes marquee {
             0% { transform: translateX(0); }
@@ -65,16 +65,7 @@
         </div>
     </div>
 
-    <!-- Scroll Track & Car Animation -->
-    <div class="scroll-track" aria-hidden="true">
-        <svg class="scroll-track-svg" width="100%" height="100%">
-            <path class="scroll-track-line" fill="none" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 8" />
-        </svg>
-        <div class="scroll-car" id="scrollCar">
-            <div class="car-body"></div>
-            <div class="car-wheel front"></div>
-            <div class="car-wheel back"></div>
-        </div>
+
     </div>
 
     <!-- Hero Section: Diorama 3D Fullscreen, UI di depan layer -->
@@ -136,10 +127,10 @@
         </div>
     </section>
 
-    <!-- Main Content -->
-    <main class="px-6 max-w-6xl mx-auto relative z-10 pt-16">
+    <!-- Main Content: .journey wrapper untuk road zig-zag ala GDGoC IPB -->
+    <main class="journey relative z-10">
         <!-- Section 01: Kenalan (Tentang & Indikator Siaga) -->
-        <section id="tentang" class="scroll-mt-24 mb-32" data-road="right">
+        <section id="tentang" class="scroll-mt-24" data-road="right">
             <span class="inline-block bg-blue-600 text-white border-2 border-slate-900 neo-shadow font-bold text-xs md:text-sm uppercase tracking-wider px-4 py-1.5 mb-6">01 • Kenalan</span>
             <h2 class="font-display text-3xl md:text-4xl font-bold mb-6 uppercase tracking-tight">Kenapa Kali Piring Perlu Dipantau?</h2>
             <p class="text-lg md:text-xl text-gray-600 mb-12 max-w-3xl leading-relaxed">Aliran Kali Piring yang melintasi area permukiman Madiun bisa naik dengan cepat saat hujan deras di hulu. Sistem ini hadir untuk mengubah data sensor lapangan menjadi peringatan dini yang langsung sampai ke ponsel warga—sebelum air meluap ke jalan dan rumah.</p>
@@ -173,7 +164,7 @@
         </section>
 
         <!-- Section 02: Tiga Pilar (Cara Kerja / Arsitektur Sistem) -->
-        <section id="tiga-pilar" class="scroll-mt-24 mb-32" data-road="left">
+        <section id="tiga-pilar" class="scroll-mt-24" data-road="left">
             <div class="flex items-center justify-between mb-12 flex-wrap gap-4">
                 <span class="inline-block bg-blue-600 text-white border-2 border-slate-900 neo-shadow font-bold text-xs md:text-sm uppercase tracking-wider px-4 py-1.5">02 • Tiga Pilar</span>
                 <h2 class="font-display text-3xl md:text-4xl font-bold uppercase tracking-tight">Satu Aliran, Tiga Lapisan Sistem</h2>
@@ -229,7 +220,7 @@
         </section>
 
         <!-- Section 03: Pilih Jalurmu (Level 01–03) -->
-        <section id="pilih-jalur" class="scroll-mt-24 mb-32" data-road="right">
+        <section id="pilih-jalur" class="scroll-mt-24" data-road="right">
             <div class="flex items-center justify-between mb-12 flex-wrap gap-4">
                 <span class="inline-block bg-amber-500 text-slate-900 border-2 border-slate-900 neo-shadow font-bold text-xs md:text-sm uppercase tracking-wider px-4 py-1.5">03 • Pilih Jalurmu</span>
                 <h2 class="font-display text-3xl md:text-4xl font-bold uppercase tracking-tight">Akses Sesuai Kebutuhanmu</h2>
@@ -272,7 +263,8 @@
         </section>
 
         <!-- Section 04: Simulasi Interaktif -->
-        <section id="simulasi" class="scroll-mt-24 mb-32 bg-slate-900 text-white p-8 md:p-12 border-2 border-slate-900 neo-shadow relative overflow-hidden" data-road="left">
+        <section id="simulasi" class="scroll-mt-24" data-road="left">
+            <div class="bg-slate-900 text-white p-8 md:p-12 border-2 border-slate-900 neo-shadow relative overflow-hidden">
             <!-- Decorative Water Wave Pattern -->
             <div class="absolute inset-x-0 bottom-0 h-20 overflow-hidden pointer-events-none opacity-40">
                 <div class="absolute w-full h-full bg-gradient-to-t from-blue-500/20 to-transparent"></div>
@@ -359,6 +351,7 @@
                         <p id="tindakan-warga" class="text-gray-100 text-lg leading-relaxed">Tidak perlu evakuasi. Aktivitas harian berjalan seperti biasa.</p>
                     </div>
                 </div>
+            </div>
             </div>
         </section>
     </main>
@@ -902,141 +895,127 @@
         slider.addEventListener('input', (e) => updateSim(parseInt(e.target.value)));
         updateSim(145); // kondisi awal
 
-        // ---------- ROAD ZIG-ZAG (ala GDGoC IPB) ----------
-        // Tiap seksi punya data-road="right" atau "left". Jalur vertikal
-        // (road-side) berada di luar margin seksi agar tidak menabrak konten.
+        // ---------- ROAD ZIG-ZAG (persis struktur GDGoC IPB) ----------
         (function initRoadZigZag() {
             const mobile = window.matchMedia('(max-width: 768px)');
+            const journey = document.querySelector('.journey');
             const sections = Array.from(document.querySelectorAll('[data-road]'));
-            if (!sections.length) return;
+            if (!journey || !sections.length) return;
 
             let car = null;
-            let pts = [];     // [{x, y}] dalam koordinat dokumen
-            let segLens = [];
+            let segments = []; // [{x1, y1, x2, y2, len, heading}]
             let totalLen = 0;
 
             const rebuild = () => {
                 document.querySelectorAll('.road-layer').forEach(el => el.remove());
-                if (mobile.matches) {
-                    if (car) car.style.display = 'none';
-                    return;
-                }
-                pts = [];
 
-                // Jalur vertikal: posisi pusat x per seksi. Jalur DIKAITKAN
-                // ke seksi (sisi kiri/kanan sesuai data-road), bukan nempel
-                // ke layar, lalu pita horizontal di atas seksi menyambungkan
-                // jalur seksi ini dengan jalur seksi sebelumnya.
-                sections.forEach((sec, i) => {
-                    const side = sec.getAttribute('data-road'); // 'left' | 'right'
+                sections.forEach((sec) => {
                     const layer = document.createElement('div');
                     layer.className = 'road-layer';
                     layer.setAttribute('aria-hidden', 'true');
 
-                    const roadTop = document.createElement('div');
-                    roadTop.className = 'road-top';
-                    layer.appendChild(roadTop);
-
-                    const roadSide = document.createElement('div');
-                    roadSide.className = 'road-side';
-                    layer.appendChild(roadSide);
-
-                    const turnIn = document.createElement('div');
-                    turnIn.className = 'road-turn road-turn-in';
-                    layer.appendChild(turnIn);
-
-                    const turnOut = document.createElement('div');
-                    turnOut.className = 'road-turn road-turn-out';
-                    layer.appendChild(turnOut);
+                    layer.innerHTML =
+                        '<span class="road-top"></span>' +
+                        '<span class="road-side"></span>' +
+                        '<span class="road-turn road-turn-in"></span>' +
+                        '<span class="road-turn road-turn-out"></span>';
 
                     sec.appendChild(layer);
-
-                    // pusat x jalur vertikal seksi ini (koordinat dokumen)
-                    const rSide = roadSide.getBoundingClientRect();
-                    const rSec = sec.getBoundingClientRect();
-                    const sideCenterDoc = rSide.left + window.scrollX + rSide.width / 2;
-                    const secLeftDoc = rSec.left + window.scrollX;
-                    const secTop = rSec.top + window.scrollY;
-                    const secHeight = sec.offsetHeight;
-
-                    const laneOf = (s) =>
-                        s === 'left'
-                            ? secLeftDoc - 80 + 14
-                            : secLeftDoc + sec.offsetWidth + 80 - 14;
-
-                    const thisCenter = sideCenterDoc;
-                    const prevCenter = i > 0
-                        ? laneOf(sections[i - 1].getAttribute('data-road'))
-                        : null;
-
-                    // Pita horizontal: sambung pusat jalur sebelumnya ↔ pusat jalur ini
-                    if (i > 0) {
-                        const a = Math.min(prevCenter, thisCenter) - secLeftDoc;
-                        const w = Math.abs(prevCenter - thisCenter);
-                        roadTop.style.left = a + 'px';
-                        roadTop.style.width = w + 'px';
-                        // sudut belok di ujung pita (sisi jalur sebelumnya & sisi ini)
-                        const inSide = (prevCenter < thisCenter) ? a : a + w - 28;
-                        turnIn.style.left = inSide + 'px';
-                        turnIn.style.display = '';
-                        turnOut.style.left = (inSide === a ? a + w - 28 : a) + 'px';
-                        turnOut.style.display = '';
-                        // beri tahu CSS sisi jalur sebelumnya (untuk garis tepi sudut)
-                        layer.setAttribute('data-from', sections[i - 1].getAttribute('data-road'));
-                    } else {
-                        // seksi pertama: pita dari tepi kiri seksi ke pusat jalur ini
-                        roadTop.style.left = '0px';
-                        roadTop.style.width = (thisCenter - secLeftDoc) + 'px';
-                        turnIn.style.display = 'none';
-                        turnOut.style.left = (thisCenter - secLeftDoc - 28) + 'px';
-                        turnOut.style.display = '';
-                        layer.setAttribute('data-from', 'top');
-                    }
-
-                    pts.push({ x: thisCenter, y: secTop });
-                    pts.push({ x: thisCenter, y: secTop + secHeight });
                 });
 
-                segLens = [];
-                totalLen = 0;
-                for (let i = 0; i < pts.length - 1; i++) {
-                    const len = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
-                    segLens.push(len);
-                    totalLen += len;
+                if (mobile.matches) {
+                    if (car) car.style.display = 'none';
+                    segments = [];
+                    totalLen = 0;
+                    return;
                 }
+
+                // Hitung segmen pusat jalur dalam koordinat relatif terhadap .journey
+                const jRect = journey.getBoundingClientRect();
+                const roadW = 28;
+                const half = roadW / 2;
+                segments = [];
+                totalLen = 0;
+
+                sections.forEach((sec) => {
+                    const side = sec.getAttribute('data-road'); // 'right' | 'left'
+                    const r = sec.getBoundingClientRect();
+                    const left = r.left - jRect.left;
+                    const right = r.right - jRect.left;
+                    const top = r.top - jRect.top;
+                    const bottom = r.bottom - jRect.top;
+
+                    const inX = side === 'right' ? left + half : right - half;
+                    const outX = side === 'right' ? right - half : left + half;
+                    const topY = top + half;
+
+                    // Segmen horizontal (road-top)
+                    const hLen = Math.abs(outX - inX);
+                    segments.push({
+                        x1: inX, y1: topY,
+                        x2: outX, y2: topY,
+                        len: hLen,
+                        heading: side === 'right' ? 'right' : 'left'
+                    });
+                    totalLen += hLen;
+
+                    // Segmen vertikal (road-side)
+                    const vLen = Math.abs(bottom - topY);
+                    segments.push({
+                        x1: outX, y1: topY,
+                        x2: outX, y2: bottom,
+                        len: vLen,
+                        heading: 'down'
+                    });
+                    totalLen += vLen;
+                });
 
                 if (!car) {
                     car = document.createElement('div');
                     car.className = 'road-car';
+                    car.setAttribute('aria-hidden', 'true');
                     car.innerHTML =
-                        '<span class="road-car-body"></span>' +
-                        '<span class="road-car-wheel front"></span>' +
-                        '<span class="road-car-wheel back"></span>';
-                    document.body.appendChild(car);
+                        '<svg viewBox="0 0 44 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+                            '<path d="M2 7 L10 12 L2 17" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="1.6" stroke-linecap="round"/>' +
+                            '<path d="M9 5 L29 5 Q37 5 42 12 Q37 19 29 19 L9 19 Q6 19 6 12 Q6 5 9 5 Z" fill="#f97316" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>' +
+                            '<rect x="13" y="8" width="14" height="8" rx="1.5" fill="#dc2626" stroke="#0f172a" stroke-width="1.4"/>' +
+                            '<rect x="17" y="9.5" width="7" height="5" rx="0.8" fill="#fef3c7" stroke="#0f172a" stroke-width="1"/>' +
+                            '<circle cx="29.5" cy="12" r="2" fill="#fbbf24" stroke="#0f172a" stroke-width="1"/>' +
+                        '</svg>';
+                    journey.appendChild(car);
                 }
                 car.style.display = '';
             };
 
             const placeCar = () => {
-                if (!car || totalLen === 0 || pts.length < 2) return;
-                const mid = window.scrollY + document.documentElement.clientHeight * 0.5;
-                const p0 = pts[0], pN = pts[pts.length - 1];
-                const span = pN.y - p0.y || 1;
-                const t = Math.min(Math.max((mid - p0.y) / span, 0), 1);
+                if (!car || totalLen === 0 || !segments.length) return;
+                const jRect = journey.getBoundingClientRect();
+                const viewMid = window.innerHeight * 0.5;
+                const yInJourney = viewMid - jRect.top;
+                const maxY = jRect.height;
+
+                if (yInJourney < -120 || yInJourney > maxY + 120) {
+                    car.removeAttribute('data-heading');
+                    return;
+                }
+
+                const t = Math.min(Math.max(yInJourney / (maxY || 1), 0), 1);
                 let d = t * totalLen;
-                for (let i = 0; i < segLens.length; i++) {
-                    if (d <= segLens[i] || i === segLens.length - 1) {
-                        const f = segLens[i] ? Math.min(d / segLens[i], 1) : 0;
-                        const p = pts[i], q = pts[i + 1];
-                        const cx = p.x + (q.x - p.x) * f;
-                        const cy = p.y + (q.y - p.y) * f;
-                        const isVert = Math.abs(q.y - p.y) > Math.abs(q.x - p.x);
-                        car.style.left = (cx - 14) + 'px';
-                        car.style.top = (cy - 8) + 'px';
-                        car.style.transform = isVert ? 'rotate(90deg)' : '';
+
+                for (let i = 0; i < segments.length; i++) {
+                    const seg = segments[i];
+                    if (d <= seg.len || i === segments.length - 1) {
+                        const f = seg.len ? Math.min(d / seg.len, 1) : 0;
+                        const cx = seg.x1 + (seg.x2 - seg.x1) * f;
+                        const cy = seg.y1 + (seg.y2 - seg.y1) * f;
+                        const orient = seg.heading === 'down'
+                            ? 'rotate(90deg)'
+                            : (seg.heading === 'left' ? 'rotate(180deg)' : '');
+                        car.setAttribute('data-heading', seg.heading);
+                        car.style.transform = `translate(${cx}px, ${cy}px) ${orient}`.trim();
                         break;
                     }
-                    d -= segLens[i];
+                    d -= seg.len;
                 }
             };
 
