@@ -6,7 +6,7 @@
     <title>EWS Banjir Kali Piring | Madiun</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css?v=29">
+    <link rel="stylesheet" href="css/style.css?v=30">
     <style>
         @keyframes marquee {
             0% { transform: translateX(0); }
@@ -952,18 +952,18 @@
                     const outX = side === 'right' ? right - half : left + half;
                     const topY = top + half;
 
-                    // ===== CHECK POINT (bulatan di sudut belokan) =====
+                    // ===== CHECK POINT (bulatan di sudut belokan) — relatif terhadap .journey =====
                     // 1. Belokan masuk: di (outX, topY)
                     const cpIn = document.createElement('div');
                     cpIn.className = 'road-checkpoint';
                     cpIn.style.transform = `translate(${outX}px, ${topY}px)`;
-                    sec.appendChild(cpIn);
+                    journey.appendChild(cpIn);
 
                     // 2. Belokan keluar: di (outX, bottom)
                     const cpOut = document.createElement('div');
                     cpOut.className = 'road-checkpoint';
                     cpOut.style.transform = `translate(${outX}px, ${bottom}px)`;
-                    sec.appendChild(cpOut);
+                    journey.appendChild(cpOut);
 
                     // Segmen horizontal (road-top)
                     const hLen = Math.abs(outX - inX);
