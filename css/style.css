@@ -114,27 +114,28 @@ html, body {
     50%, 100% { opacity: 0.35; }
 }
 
-/* ===== ROAD VISUAL MARGIN (ala GDGoC IPB) ===== */
-/* Dua jalur jalan vertikal di margin kiri & kanan di luar kontainer utama (max-w-6xl).
-   Dijamin tidak menabrak objek/konten karena berada di area margin luar,
-   dan selalu tampil (tidak hilang). pointer-events: none agar tidak mengganggu klik. */
+/* ===== ROAD ZIG-ZAG (ala GDGoC IPB) ===== */
+/* Layer per seksi (absolute, inset:0) dibangun JS. Jalur vertikal bergantian
+   kiri-kanan antar seksi, dihubungkan pita horizontal + sudut belok. */
 
-.road-margin-container {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 100vh;
+.road-layer {
+    position: absolute;
+    inset: 0;
     pointer-events: none;
-    z-index: 45;
+    z-index: 1;
+}
+/* pastikan seksi jadi container relatif */
+section[data-road] {
+    position: relative;
 }
 
-.road-strip {
+/* Jalur vertikal 28px di tepi kanan/kiri SEKSI (dapat left:0 atau right:0 per data-road) */
+section[data-road="right"] .road-side { right: 0; }
+section[data-road="left"] .road-side { left: 0; }
+.road-side {
     position: absolute;
-    top: 0;
+    top: 28px;
     bottom: 0;
-    height: 100vh;
     width: 28px;
     background-color: #c9cfd2;
     border-inline: 1px solid #172d43;
@@ -148,25 +149,51 @@ html, body {
     background-repeat: no-repeat;
 }
 
-/* Penempatan di margin luar */
-.road-strip-left {
-    left: 24px;
-}
-.road-strip-right {
-    right: 24px;
+/* Pita horizontal di atas seksi (road-top) */
+.road-top {
+    position: absolute;
+    top: 0;
+    left: 28px;
+    right: 28px;
+    height: 28px;
+    background-color: #c9cfd2;
+    border-block: 1px solid #172d43;
+    background-image: repeating-linear-gradient(
+        to right,
+        #f8fafc 0 16px,
+        transparent 16px 32px
+    );
+    background-size: 100% 4px;
+    background-position: 0 50%;
+    background-repeat: no-repeat;
 }
 
-/* Mobil kecil yang bergerak mengikuti scroll progress */
+/* Sudut belok 28x28 di atas seksi (road-turn) */
+.road-turn {
+    position: absolute;
+    top: 0;
+    width: 28px;
+    height: 28px;
+    background-color: #c9cfd2;
+}
+section[data-road="right"] .road-turn-in { left: 0; border-left: 1px solid #172d43; }
+section[data-road="right"] .road-turn-out { right: 0; border-right: 1px solid #172d43; }
+section[data-road="left"] .road-turn-in { right: 0; border-right: 1px solid #172d43; }
+section[data-road="left"] .road-turn-out { left: 0; border-left: 1px solid #172d43; }
+.road-turn-in { border-bottom: 1px solid #172d43; }
+.road-turn-out { border-top: 1px solid #172d43; }
+
+/* Mobil kecil mengikuti jalur zig-zag (koordinat dokumen) */
 .road-car {
     position: absolute;
     top: 0;
-    left: 50%;
-    transform: translate(-50%, 0);
+    left: 0;
     width: 28px;
     height: 16px;
     background: #2563eb;
     border: 2px solid #0f172a;
     will-change: transform;
+    z-index: 2;
 }
 .road-car-body {
     position: absolute;
@@ -186,9 +213,9 @@ html, body {
 .road-car-wheel.front { left: 3px; }
 .road-car-wheel.back { right: 3px; }
 
-/* Mobile: sembunyikan road margin agar tidak sempit */
-@media (max-width: 1024px) {
-    .road-margin-container { display: none; }
+/* Mobile: sembunyikan agar tidak sesak */
+@media (max-width: 768px) {
+    .road-layer, .road-car { display: none; }
 }
 /* Firefox */
 html {

@@ -33,23 +33,7 @@
 </head>
 <body class="bg-gray-50 text-gray-900 font-sans selection:bg-gray-200">
 
-    <!-- Road Margin Container (ala GDGoC IPB) di luar kontainer konten utama agar tidak nabrak objek -->
-    <div class="road-margin-container" aria-hidden="true">
-        <div class="road-strip road-strip-left">
-            <div class="road-car">
-                <div class="road-car-body"></div>
-                <div class="road-car-wheel front"></div>
-                <div class="road-car-wheel back"></div>
-            </div>
-        </div>
-        <div class="road-strip road-strip-right">
-            <div class="road-car">
-                <div class="road-car-body"></div>
-                <div class="road-car-wheel front"></div>
-                <div class="road-car-wheel back"></div>
-            </div>
-        </div>
-    </div>
+    <!-- Road zig-zag: layer per seksi dibuat dinamis oleh JS (mirip GDGoC IPB) -->
 
     <!-- Sticky Navbar -->
     <nav class="fixed top-0 w-full z-50 h-[49px] bg-white/95 backdrop-blur-sm border-b-2 border-gray-900 px-4 md:px-6">
@@ -918,34 +902,117 @@
         slider.addEventListener('input', (e) => updateSim(parseInt(e.target.value)));
         updateSim(145); // kondisi awal
 
-        // ---------- ROAD CAR ANIMATION (Margin Strips) ----------
-        (function initRoadMarginCars() {
-            const cars = document.querySelectorAll('.road-margin-container .road-car');
-            if (!cars.length) return;
+        // ---------- ROAD ZIG-ZAG (ala GDGoC IPB) ----------
+        // Tiap seksi punya data-road="right" atau "left". Jalur vertikal
+        // (road-side) berada di tepi kanan/kiri seksi, dihubungkan oleh
+        // road-top (pita horizontal) dan road-turn (sudut belok) di atasnya.
+        (function initRoadZigZag() {
+            const mobile = window.matchMedia('(max-width: 768px)');
+            const sections = Array.from(document.querySelectorAll('[data-road]'));
+            if (!sections.length) return;
 
-            let roadRaf = null;
-            const updateRoadCars = () => {
-                const doc = document.documentElement;
-                const scrollable = doc.scrollHeight - doc.clientHeight;
-                const progress = scrollable > 0 ? window.scrollY / scrollable : 0;
-                const stripHeight = doc.clientHeight - 60;
-                const offset = progress * (stripHeight - 16);
-                cars.forEach(car => {
-                    car.style.transform = `translate(-50%, ${offset}px)`;
+            let car = null;
+            let pts = [];     // [{x, y}] dalam koordinat dokumen
+            let segLens = [];
+            let totalLen = 0;
+
+            const rebuild = () => {
+                document.querySelectorAll('.road-layer').forEach(el => el.remove());
+                if (mobile.matches) {
+                    if (car) car.style.display = 'none';
+                    return;
+                }
+                pts = [];
+                const docTop = window.scrollY;
+
+                sections.forEach((sec, i) => {
+                    const side = sec.getAttribute('data-road');
+                    const r = sec.getBoundingClientRect();
+                    const secTop = r.top + window.scrollY;
+                    const secHeight = r.height;
+
+                    const layer = document.createElement('div');
+                    layer.className = 'road-layer';
+                    layer.setAttribute('aria-hidden', 'true');
+
+                    // 1. Road Top (pita horizontal di atas seksi)
+                    const roadTop = document.createElement('div');
+                    roadTop.className = 'road-top';
+                    layer.appendChild(roadTop);
+
+                    // 2. Road Side (jalur vertikal seksi)
+                    const roadSide = document.createElement('div');
+                    roadSide.className = 'road-side';
+                    layer.appendChild(roadSide);
+
+                    // 3. Road Turns (sudut belok kiri & kanan di atas seksi)
+                    const turnIn = document.createElement('div');
+                    turnIn.className = 'road-turn road-turn-in';
+                    layer.appendChild(turnIn);
+
+                    const turnOut = document.createElement('div');
+                    turnOut.className = 'road-turn road-turn-out';
+                    layer.appendChild(turnOut);
+
+                    sec.appendChild(layer);
+
+                    // Hitung koordinat x pusat jalur vertikal dalam dokumen
+                    const sideLeft = roadSide.getBoundingClientRect().left + window.scrollX + 14; // 14 = 28/2
+                    pts.push({ x: sideLeft, y: secTop });
+                    pts.push({ x: sideLeft, y: secTop + secHeight });
                 });
+
+                segLens = [];
+                totalLen = 0;
+                for (let i = 0; i < pts.length - 1; i++) {
+                    const len = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+                    segLens.push(len);
+                    totalLen += len;
+                }
+
+                if (!car) {
+                    car = document.createElement('div');
+                    car.className = 'road-car';
+                    car.innerHTML =
+                        '<span class="road-car-body"></span>' +
+                        '<span class="road-car-wheel front"></span>' +
+                        '<span class="road-car-wheel back"></span>';
+                    document.body.appendChild(car);
+                }
+                car.style.display = '';
             };
 
+            const placeCar = () => {
+                if (!car || totalLen === 0 || pts.length < 2) return;
+                const mid = window.scrollY + document.documentElement.clientHeight * 0.5;
+                const p0 = pts[0], pN = pts[pts.length - 1];
+                const span = pN.y - p0.y || 1;
+                const t = Math.min(Math.max((mid - p0.y) / span, 0), 1);
+                let d = t * totalLen;
+                for (let i = 0; i < segLens.length; i++) {
+                    if (d <= segLens[i] || i === segLens.length - 1) {
+                        const f = segLens[i] ? Math.min(d / segLens[i], 1) : 0;
+                        const p = pts[i], q = pts[i + 1];
+                        const cx = p.x + (q.x - p.x) * f;
+                        const cy = p.y + (q.y - p.y) * f;
+                        const isVert = Math.abs(q.y - p.y) > Math.abs(q.x - p.x);
+                        car.style.left = (cx - 14) + 'px';
+                        car.style.top = (cy - 8) + 'px';
+                        car.style.transform = isVert ? 'rotate(90deg)' : '';
+                        break;
+                    }
+                    d -= segLens[i];
+                }
+            };
+
+            let raf = null;
             const onScroll = () => {
-                if (roadRaf) return;
-                roadRaf = requestAnimationFrame(() => {
-                    updateRoadCars();
-                    roadRaf = null;
-                });
+                if (raf) return;
+                raf = requestAnimationFrame(() => { placeCar(); raf = null; });
             };
-
             window.addEventListener('scroll', onScroll, { passive: true });
-            window.addEventListener('resize', onScroll, { passive: true });
-            updateRoadCars();
+            window.addEventListener('resize', () => { rebuild(); placeCar(); });
+            setTimeout(() => { rebuild(); placeCar(); }, 100);
         })();
 
         // ---------- INTEGRASI DATA LIVE (Future-Ready) ----------
