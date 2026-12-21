@@ -6,7 +6,7 @@
     <title>EWS Banjir Kali Piring | Madiun</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css?v=31">
+    <link rel="stylesheet" href="css/style.css?v=32">
     <style>
         @keyframes marquee {
             0% { transform: translateX(0); }
@@ -939,6 +939,21 @@
                 const half = roadW / 2;
                 segments = [];
                 totalLen = 0;
+
+                // ===== START POINT (bendera start di awal lintasan) =====
+                const firstSec = sections[0];
+                const rFirst = firstSec.getBoundingClientRect();
+                const sideFirst = firstSec.getAttribute('data-road');
+                const leftFirst = rFirst.left - jRect.left;
+                const rightFirst = rFirst.right - jRect.left;
+                const topFirst = rFirst.top - jRect.top;
+                const startX = sideFirst === 'right' ? leftFirst + half : rightFirst - half;
+                const startY = topFirst + half;
+
+                const startCp = document.createElement('div');
+                startCp.className = 'road-checkpoint road-checkpoint--start';
+                startCp.style.transform = `translate(${startX}px, ${startY}px)`;
+                journey.appendChild(startCp);
 
                 sections.forEach((sec) => {
                     const side = sec.getAttribute('data-road'); // 'right' | 'left'

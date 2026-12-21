@@ -255,6 +255,16 @@ section[data-road="left"] .road-turn-out {
     font-size: 14px;
 }
 
+/* Check point start (bendera hijau) */
+.road-checkpoint--start {
+    background: #22c55e;
+    z-index: 21;
+}
+.road-checkpoint--start::after {
+    content: "🚩";
+    font-size: 13px;
+}
+
 /* Kapal patroli top-down mengikuti aliran sungai zig-zag (koordinat .journey) */
 .road-car {
     position: absolute;
