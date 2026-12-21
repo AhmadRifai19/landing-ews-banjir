@@ -1094,14 +1094,13 @@
                 const scrollY = window.scrollY;
                 const progress = docHeight > 0 ? scrollY / docHeight : 0;
                 
-                // Jika di mobile, gunakan posisi vertikal perahu persis di tengah layar (viewport midpoint)
+                // Jika di mobile, gunakan posisi vertikal perahu persis di titik sentuh/bawah layar (atau beri percepatan kali 1.6)
                 let targetT = 0;
                 if (mobile.matches) {
                     const journeyTop = journey.offsetTop;
                     const journeyHeight = journey.offsetHeight;
-                    // Titik tengah layar saat ini di dalam koordinat journey
-                    const viewCenterInJourney = window.scrollY + (window.innerHeight * 0.5) - journeyTop;
-                    targetT = Math.min(Math.max(viewCenterInJourney / journeyHeight, 0), 1);
+                    const viewBottomInJourney = window.scrollY + window.innerHeight - journeyTop;
+                    targetT = Math.min(Math.max((viewBottomInJourney / journeyHeight) * 1.15, 0), 1);
                 } else {
                     const rawT = (progress - 0.10) / 0.90;
                     targetT = Math.min(Math.max(rawT * 1.25, 0), 1);
