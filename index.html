@@ -1012,7 +1012,7 @@
                 const docHeight = document.documentElement.scrollHeight - window.innerHeight;
                 const scrollY = window.scrollY;
                 const progress = docHeight > 0 ? scrollY / docHeight : 0;
-                const targetT = Math.min(Math.max(progress * 1.35, 0), 1);
+                const targetT = Math.min(Math.max(progress * 1.1, 0), 1);
                 smoothT = targetT;
                 let d = smoothT * totalLen;
 
