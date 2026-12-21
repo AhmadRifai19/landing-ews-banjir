@@ -1007,8 +1007,12 @@
                 }
                 carVisible = true;
 
-                // Target t langsung, tanpa lag — perahu tepat di posisi scroll
-                const targetT = Math.min(Math.max(yInJourney / (maxY || 1), 0), 1);
+                // Perahu journey: berbasis persentase scroll halaman total (0..1)
+                // dikali faktor kecepatan agar lebih cepat dan pasti mencapai finish.
+                const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+                const scrollY = window.scrollY;
+                const progress = docHeight > 0 ? scrollY / docHeight : 0;
+                const targetT = Math.min(Math.max(progress * 1.35, 0), 1);
                 smoothT = targetT;
                 let d = smoothT * totalLen;
 
