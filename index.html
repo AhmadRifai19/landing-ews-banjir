@@ -952,12 +952,11 @@
                     const outX = side === 'right' ? right - half : left + half;
                     const topY = top + half;
 
-                    // ===== CHECK POINT (di tengah-tengah section) =====
-                    const centerX = (left + right) / 2;
+                    // ===== CHECK POINT (di jalur air, sejajar dengan tengah section secara vertikal) =====
                     const centerY = (top + bottom) / 2;
                     const cp = document.createElement('div');
                     cp.className = 'road-checkpoint';
-                    cp.style.transform = `translate(${centerX}px, ${centerY}px)`;
+                    cp.style.transform = `translate(${outX}px, ${centerY}px)`;
                     journey.appendChild(cp);
 
                     // Segmen horizontal (road-top)
