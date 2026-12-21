@@ -121,16 +121,20 @@ html, body {
 
 .road-margin-container {
     position: fixed;
-    inset: 0;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 100vh;
     pointer-events: none;
     z-index: 45;
-    overflow: hidden;
 }
 
 .road-strip {
     position: absolute;
     top: 0;
     bottom: 0;
+    height: 100vh;
     width: 28px;
     background-color: #c9cfd2;
     border-inline: 1px solid #172d43;
@@ -144,12 +148,12 @@ html, body {
     background-repeat: no-repeat;
 }
 
-/* Penempatan di margin luar kontainer 1152px (max-w-6xl) */
+/* Penempatan di margin luar */
 .road-strip-left {
-    left: max(16px, calc((100vw - 1152px) / 2 - 40px));
+    left: 24px;
 }
 .road-strip-right {
-    right: max(16px, calc((100vw - 1152px) / 2 - 40px));
+    right: 24px;
 }
 
 /* Mobil kecil yang bergerak mengikuti scroll progress */
