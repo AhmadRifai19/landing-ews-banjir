@@ -907,7 +907,10 @@
             let totalLen = 0;
 
             const rebuild = () => {
+                // Hapus semua road-layer yang ada
                 document.querySelectorAll('.road-layer').forEach(el => el.remove());
+                // Hapus check point & finish yang lama
+                document.querySelectorAll('.road-checkpoint').forEach(el => el.remove());
 
                 sections.forEach((sec) => {
                     const layer = document.createElement('div');
@@ -950,18 +953,17 @@
                     const topY = top + half;
 
                     // ===== CHECK POINT (bulatan di sudut belokan) =====
-                    // Titik transisi: (inX, topY) -> (outX, topY) -> (outX, bottom)
-                    // 1. Belokan masuk: di (outX, topY) — tempat perahu mulai belok
+                    // 1. Belokan masuk: di (outX, topY)
                     const cpIn = document.createElement('div');
                     cpIn.className = 'road-checkpoint';
                     cpIn.style.transform = `translate(${outX}px, ${topY}px)`;
-                    layer.appendChild(cpIn);
+                    sec.appendChild(cpIn);
 
-                    // 2. Belokan keluar: di (outX, bottom) — tempat perahu menapak di akhir section
+                    // 2. Belokan keluar: di (outX, bottom)
                     const cpOut = document.createElement('div');
                     cpOut.className = 'road-checkpoint';
                     cpOut.style.transform = `translate(${outX}px, ${bottom}px)`;
-                    layer.appendChild(cpOut);
+                    sec.appendChild(cpOut);
 
                     // Segmen horizontal (road-top)
                     const hLen = Math.abs(outX - inX);
