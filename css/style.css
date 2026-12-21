@@ -296,12 +296,20 @@ section[data-road="left"] .road-turn-out {
     }
     section[data-road] {
         width: 100%;
-        padding: 56px 20px 64px calc(var(--lane) + var(--road) + 18px);
+        padding: 56px 16px 64px calc(var(--lane) + var(--road) + 18px);
     }
+    /* Jalur horizontal & belokan disembunyikan: di mobile sungai jadi
+       satu jalur vertikal di sisi kiri */
     .road-top,
-    .road-turn,
-    .road-car {
+    .road-turn {
         display: none;
+    }
+    /* Kapal & flag tetap tampil, ukurannya diperkecil */
+    .road-car {
+        scale: 0.6;
+    }
+    .road-checkpoint {
+        scale: 0.8;
     }
     .road-side,
     section[data-road="right"] .road-side,
@@ -311,13 +319,13 @@ section[data-road="left"] .road-turn-out {
         right: auto;
         background-image: repeating-linear-gradient(
             to bottom,
-            var(--road-dash) 0 10px,
-            transparent 10px 22px
+            var(--road-dash) 0 8px,
+            transparent 8px 18px
         );
-        background-size: 2px 22px;
+        background-size: 2px 18px;
         background-repeat: repeat-y;
         background-position: 50% 0;
-        animation: river-flow-down-mobile 1.4s linear infinite;
+        animation: river-flow-down-mobile 1.2s linear infinite;
     }
 }
 

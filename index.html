@@ -6,7 +6,7 @@
     <title>EWS Banjir Kali Piring | Madiun</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css?v=32">
+    <link rel="stylesheet" href="css/style.css?v=33">
     <style>
         @keyframes marquee {
             0% { transform: translateX(0); }
@@ -926,15 +926,55 @@
                     sec.appendChild(layer);
                 });
 
-                if (mobile.matches) {
-                    if (car) car.style.display = 'none';
-                    segments = [];
-                    totalLen = 0;
-                    return;
-                }
-
                 // Hitung segmen pusat jalur dalam koordinat relatif terhadap .journey
                 const jRect = journey.getBoundingClientRect();
+
+                if (mobile.matches) {
+                    // ===== MOBILE: jalur air vertikal tunggal di sisi kiri =====
+                    // Flag & kapal tetap tampil di jalur vertikal ini (ukuran diperkecil via CSS).
+                    const csJ = getComputedStyle(journey);
+                    const laneM = parseFloat(csJ.getPropertyValue('--lane')) || 14;
+                    const roadM = parseFloat(csJ.getPropertyValue('--road')) || 12;
+                    const pathDX = laneM + roadM / 2;
+
+                    segments = [];
+                    totalLen = 0;
+
+                    // Start flag di atas section pertama
+                    const r0 = sections[0].getBoundingClientRect();
+                    const startXm = r0.left - jRect.left + pathDX;
+                    const startYm = r0.top - jRect.top + 10;
+                    const startCp = document.createElement('div');
+                    startCp.className = 'road-checkpoint road-checkpoint--start';
+                    startCp.style.transform = `translate(${startXm}px, ${startYm}px)`;
+                    journey.appendChild(startCp);
+
+                    let prevYm = startYm;
+                    sections.forEach((sec) => {
+                        const r = sec.getBoundingClientRect();
+                        const left = r.left - jRect.left;
+                        const top = r.top - jRect.top;
+                        const bottom = r.bottom - jRect.top;
+                        const xm = left + pathDX;
+
+                        // Checkpoint di tengah section, di atas jalur vertikal
+                        const cp = document.createElement('div');
+                        cp.className = 'road-checkpoint';
+                        cp.style.transform = `translate(${xm}px, ${(top + bottom) / 2}px)`;
+                        journey.appendChild(cp);
+
+                        const segLen = Math.max(bottom - prevYm, 0);
+                        segments.push({ x1: xm, y1: prevYm, x2: xm, y2: bottom, len: segLen, heading: 'down' });
+                        totalLen += segLen;
+                        prevYm = bottom;
+                    });
+
+                    // Finish flag di ujung jalur
+                    const finishCp = document.createElement('div');
+                    finishCp.className = 'road-checkpoint road-checkpoint--finish';
+                    finishCp.style.transform = `translate(${startXm}px, ${prevYm - 8}px)`;
+                    journey.appendChild(finishCp);
+                } else {
                 const roadW = 28;
                 const half = roadW / 2;
                 segments = [];
@@ -1003,6 +1043,7 @@
                     finishCp.style.transform = `translate(${lastSeg.x2}px, ${lastSeg.y2}px)`;
                     journey.appendChild(finishCp);
                 }
+                } // end else (desktop)
 
                 if (!car) {
                     car = document.createElement('div');
