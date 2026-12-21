@@ -6,7 +6,7 @@
     <title>EWS Banjir Kali Piring | Madiun</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css?v=18">
+    <link rel="stylesheet" href="css/style.css?v=20">
     <style>
         @keyframes marquee {
             0% { transform: translateX(0); }
@@ -923,7 +923,12 @@
                 }
                 pts = [];
 
+                // Jalur vertikal: posisi pusat x per seksi. Jalur DIKAITKAN
+                // ke seksi (sisi kiri/kanan sesuai data-road), bukan nempel
+                // ke layar, lalu pita horizontal di atas seksi menyambungkan
+                // jalur seksi ini dengan jalur seksi sebelumnya.
                 sections.forEach((sec, i) => {
+                    const side = sec.getAttribute('data-road'); // 'left' | 'right'
                     const layer = document.createElement('div');
                     layer.className = 'road-layer';
                     layer.setAttribute('aria-hidden', 'true');
@@ -946,14 +951,47 @@
 
                     sec.appendChild(layer);
 
-                    // Ambil koordinat pusat roadSide di dokumen
-                    const r = roadSide.getBoundingClientRect();
-                    const sideCenter = r.left + window.scrollX + r.width / 2;
-                    const secTop = sec.getBoundingClientRect().top + window.scrollY;
+                    // pusat x jalur vertikal seksi ini (koordinat dokumen)
+                    const rSide = roadSide.getBoundingClientRect();
+                    const rSec = sec.getBoundingClientRect();
+                    const sideCenterDoc = rSide.left + window.scrollX + rSide.width / 2;
+                    const secLeftDoc = rSec.left + window.scrollX;
+                    const secTop = rSec.top + window.scrollY;
                     const secHeight = sec.offsetHeight;
 
-                    pts.push({ x: sideCenter, y: secTop });
-                    pts.push({ x: sideCenter, y: secTop + secHeight });
+                    const laneOf = (s) =>
+                        s === 'left'
+                            ? secLeftDoc + 14                  // 28px jalur, pusat di x+14
+                            : secLeftDoc + sec.offsetWidth - 14; // pusat jalur kanan
+
+                    const thisCenter = sideCenterDoc;
+                    const prevCenter = i > 0
+                        ? laneOf(sections[i - 1].getAttribute('data-road'))
+                        : null;
+
+                    // Pita horizontal: sambung pusat jalur sebelumnya ↔ pusat jalur ini
+                    if (i > 0) {
+                        const a = Math.min(prevCenter, thisCenter) - secLeftDoc;
+                        const w = Math.abs(prevCenter - thisCenter);
+                        roadTop.style.left = a + 'px';
+                        roadTop.style.width = w + 'px';
+                        // sudut belok di ujung pita (sisi jalur sebelumnya & sisi ini)
+                        const inSide = (prevCenter < thisCenter) ? a : a + w - 28;
+                        turnIn.style.left = inSide + 'px';
+                        turnIn.style.display = '';
+                        turnOut.style.left = (inSide === a ? a + w - 28 : a) + 'px';
+                        turnOut.style.display = '';
+                        // beri tahu CSS sisi jalur sebelumnya (untuk garis tepi sudut)
+                        layer.setAttribute('data-from', sections[i - 1].getAttribute('data-road'));
+                    } else {
+                        // seksi pertama: jalur langsung dari atas halaman
+                        roadTop.style.display = 'none';
+                        turnIn.style.display = 'none';
+                        turnOut.style.display = 'none';
+                    }
+
+                    pts.push({ x: thisCenter, y: secTop });
+                    pts.push({ x: thisCenter, y: secTop + secHeight });
                 });
 
                 segLens = [];

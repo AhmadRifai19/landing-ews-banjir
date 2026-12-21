@@ -114,24 +114,27 @@ html, body {
     50%, 100% { opacity: 0.35; }
 }
 
-/* ===== ROAD ZIG-ZAG (ala GDGoC IPB) ===== */
-/* Layer per seksi (absolute inset:0) dibangun JS. Jalur vertikal diletakkan
-   di luar seksi/di margin samping agar tidak menabrak konten teks atau kartu di dalam seksi. */
-
+/* ===== ROAD ZIG-ZAG (ala GDGoC IPB, final clean) ===== */
 .road-layer {
     position: absolute;
     inset: 0;
     pointer-events: none;
     z-index: 1;
 }
-/* pastikan seksi jadi container relatif */
 section[data-road] {
     position: relative;
+    padding-inline: 88px;
 }
 
-/* Jalur vertikal 28px di luar/tepi margin seksi (.road-side) */
-section[data-road="right"] .road-side { right: -36px; left: auto; }
-section[data-road="left"] .road-side { left: -36px; right: auto; }
+/* Jalur vertikal di tepi seksi */
+section[data-road="left"] .road-side {
+    left: 0;
+    right: auto;
+}
+section[data-road="right"] .road-side {
+    left: auto;
+    right: 0;
+}
 .road-side {
     position: absolute;
     top: 28px;
@@ -149,12 +152,10 @@ section[data-road="left"] .road-side { left: -36px; right: auto; }
     background-repeat: no-repeat;
 }
 
-/* Pita horizontal di atas seksi (road-top) */
+/* Pita horizontal di atas seksi */
 .road-top {
     position: absolute;
     top: 0;
-    left: 0;
-    right: 0;
     height: 28px;
     background-color: #c9cfd2;
     border-block: 1px solid #172d43;
@@ -168,20 +169,50 @@ section[data-road="left"] .road-side { left: -36px; right: auto; }
     background-repeat: no-repeat;
 }
 
-/* Sudut belok 28x28 di atas seksi (road-turn) */
+/* Sudut belok 28x28 di atas seksi */
 .road-turn {
     position: absolute;
     top: 0;
     width: 28px;
     height: 28px;
     background-color: #c9cfd2;
+    border: 1px solid #172d43;
 }
-section[data-road="right"] .road-turn-in { left: 0; border-left: 1px solid #172d43; }
-section[data-road="right"] .road-turn-out { right: -36px; border-right: 1px solid #172d43; }
-section[data-road="left"] .road-turn-in { right: 0; border-right: 1px solid #172d43; }
-section[data-road="left"] .road-turn-out { left: -36px; border-left: 1px solid #172d43; }
-.road-turn-in { border-bottom: 1px solid #172d43; }
-.road-turn-out { border-top: 1px solid #172d43; }
+
+/* Mobil kecil */
+.road-car {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 28px;
+    height: 16px;
+    background: #2563eb;
+    border: 2px solid #0f172a;
+    will-change: transform;
+    z-index: 2;
+}
+.road-car-body {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    right: 2px;
+    height: 8px;
+    background: #3b82f6;
+}
+.road-car-wheel {
+    position: absolute;
+    bottom: -4px;
+    width: 6px;
+    height: 6px;
+    background: #0f172a;
+}
+.road-car-wheel.front { left: 3px; }
+.road-car-wheel.back { right: 3px; }
+
+@media (max-width: 768px) {
+    .road-layer, .road-car { display: none; }
+    section[data-road] { padding-inline: 0; }
+}
 
 /* Mobil kecil mengikuti jalur zig-zag (koordinat dokumen) */
 .road-car {
