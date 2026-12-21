@@ -114,16 +114,22 @@ html, body {
     50%, 100% { opacity: 0.35; }
 }
 
-/* ===== ROAD ZIG-ZAG (jalur vertikal + patah horizontal, mirip GDGoC IPB) ===== */
-/* Struktur per seksi (di-build oleh JS):
-   - .road-side  : jalur vertikal 28px di sisi kiri/kanan, dari band atas sampai bawah seksi
-   - .road-band  : pita horizontal 28px di atas setiap seksi, menghubungkan antar jalur
-   - .road-corner: sambungan L (28x28) di pojok antara band dan jalur
-   Jalur bergantian kiri-kanan per seksi, membentuk "belok patah" ala GDGoC. */
+/* ===== ROAD VISUAL MARGIN (ala GDGoC IPB) ===== */
+/* Dua jalur jalan vertikal di margin kiri & kanan di luar kontainer utama (max-w-6xl).
+   Dijamin tidak menabrak objek/konten karena berada di area margin luar,
+   dan selalu tampil (tidak hilang). pointer-events: none agar tidak mengganggu klik. */
 
-.road-side {
+.road-margin-container {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 45;
+    overflow: hidden;
+}
+
+.road-strip {
     position: absolute;
-    top: 28px;
+    top: 0;
     bottom: 0;
     width: 28px;
     background-color: #c9cfd2;
@@ -137,53 +143,26 @@ html, body {
     background-position: 50% 0;
     background-repeat: no-repeat;
 }
-.road-side[data-side="left"]  { left: 12px; }
-.road-side[data-side="right"] { right: 12px; }
 
-/* Pita horizontal penghubung (di atas setiap seksi, dari tepi kiri ke kanan) */
-.road-band {
-    position: absolute;
-    top: 0;
-    left: 40px;
-    right: 40px;
-    height: 28px;
-    background-color: #c9cfd2;
-    border-block: 1px solid #172d43;
-    background-image: repeating-linear-gradient(
-        to right,
-        #f8fafc 0 16px,
-        transparent 16px 32px
-    );
-    background-size: 100% 4px;
-    background-position: 0 50%;
-    background-repeat: no-repeat;
+/* Penempatan di margin luar kontainer 1152px (max-w-6xl) */
+.road-strip-left {
+    left: max(16px, calc((100vw - 1152px) / 2 - 40px));
+}
+.road-strip-right {
+    right: max(16px, calc((100vw - 1152px) / 2 - 40px));
 }
 
-/* Sudut belok: kotak 28x28 yang menyambung pita ke jalur
-   (border mengikuti arah masuk & keluar jalur, persis .road-turn di GDGoC) */
-.road-corner {
-    position: absolute;
-    top: 0;
-    width: 28px;
-    height: 28px;
-    background-color: #c9cfd2;
-}
-.road-corner.corner-in-left  { left:  12px; border-bottom: 1px solid #172d43; border-right: 1px solid #172d43; }
-.road-corner.corner-in-right { right: 12px; border-bottom: 1px solid #172d43; border-left:  1px solid #172d43; }
-.road-corner.corner-out-left  { left:  40px; border-top: 1px solid #172d43; border-right: 1px solid #172d43; }
-.road-corner.corner-out-right { right: 40px; border-top: 1px solid #172d43; border-left:  1px solid #172d43; }
-
-/* Mobil kecil yang mengikuti jalur zig-zag */
+/* Mobil kecil yang bergerak mengikuti scroll progress */
 .road-car {
     position: absolute;
     top: 0;
-    left: 0;
+    left: 50%;
+    transform: translate(-50%, 0);
     width: 28px;
     height: 16px;
     background: #2563eb;
     border: 2px solid #0f172a;
     will-change: transform;
-    z-index: 2;
 }
 .road-car-body {
     position: absolute;
@@ -203,17 +182,9 @@ html, body {
 .road-car-wheel.front { left: 3px; }
 .road-car-wheel.back { right: 3px; }
 
-/* Road wrapper: absolute di dalam seksi, di atas konten */
-.road-layer {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 1;
-}
-
-/* Mobile: sembunyikan agar tidak sesak */
-@media (max-width: 768px) {
-    .road-layer, .road-side, .road-band, .road-corner, .road-car { display: none; }
+/* Mobile: sembunyikan road margin agar tidak sempit */
+@media (max-width: 1024px) {
+    .road-margin-container { display: none; }
 }
 /* Firefox */
 html {

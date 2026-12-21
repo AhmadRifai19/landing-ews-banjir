@@ -33,7 +33,23 @@
 </head>
 <body class="bg-gray-50 text-gray-900 font-sans selection:bg-gray-200">
 
-    <!-- Road zig-zag: dibuat dinamis oleh JS (per seksi), mirip GDGoC IPB -->
+    <!-- Road Margin Container (ala GDGoC IPB) di luar kontainer konten utama agar tidak nabrak objek -->
+    <div class="road-margin-container" aria-hidden="true">
+        <div class="road-strip road-strip-left">
+            <div class="road-car">
+                <div class="road-car-body"></div>
+                <div class="road-car-wheel front"></div>
+                <div class="road-car-wheel back"></div>
+            </div>
+        </div>
+        <div class="road-strip road-strip-right">
+            <div class="road-car">
+                <div class="road-car-body"></div>
+                <div class="road-car-wheel front"></div>
+                <div class="road-car-wheel back"></div>
+            </div>
+        </div>
+    </div>
 
     <!-- Sticky Navbar -->
     <nav class="fixed top-0 w-full z-50 h-[49px] bg-white/95 backdrop-blur-sm border-b-2 border-gray-900 px-4 md:px-6">
@@ -902,129 +918,34 @@
         slider.addEventListener('input', (e) => updateSim(parseInt(e.target.value)));
         updateSim(145); // kondisi awal
 
-        // ---------- ROAD ZIG-ZAG (jalur belok ala GDGoC IPB) ----------
-        // Membangun geometri "jalan" per seksi: jalur vertikal (kiri/kanan)
-        // + pita horizontal + sudut belok. Mobil kecil bergerak mengikuti
-        // jalur tersebut sesuai posisi scroll.
-        (function initRoadZigZag() {
-            const R = 28;            // lebar jalur, sama seperti var(--road) di GDGoC
-            const M = 12;           // margin tepi (left/right: 12px)
-            const mobile = window.matchMedia('(max-width: 768px)');
-            const sections = Array.from(document.querySelectorAll('[data-road]'));
-            if (!sections.length) return;
+        // ---------- ROAD CAR ANIMATION (Margin Strips) ----------
+        (function initRoadMarginCars() {
+            const cars = document.querySelectorAll('.road-margin-container .road-car');
+            if (!cars.length) return;
 
-            let car = null;
-            let laneX = { left: 0, right: 0 };
-            let pts = [];            // polyline jalur (koordinat dokument)
-            let segLens = [];        // panjang tiap segmen
-            let totalLen = 0;
-
-            const rebuild = () => {
-                const hidden = mobile.matches;
-                document.querySelectorAll('.road-layer').forEach(el => el.remove());
-                if (hidden) { laneX = { left: 0, right: 0 }; pts = []; segLens = []; totalLen = 0; if (car) car.style.display = 'none'; return; }
-
-                const docTop = document.documentElement.getBoundingClientRect().top; // scrollY
-                const viewW = window.innerWidth;
-                laneX = { left: M + R / 2, right: viewW - M - R / 2 };
-
-                pts = [];
-                sections.forEach((sec, i) => {
-                    const side = sec.getAttribute('data-road');
-                    const top = sec.offsetTop - docTop;
-                    const bottom = sec.offsetTop + sec.offsetHeight - docTop;
-                    const x = laneX[side];
-
-                    // Layer road per seksi (absolute, inset:0, pointer-events none)
-                    const layer = document.createElement('div');
-                    layer.className = 'road-layer';
-                    layer.setAttribute('aria-hidden', 'true');
-
-                    if (i > 0) {
-                        // Pita horizontal di atas seksi + 2 sudut belok
-                        const band = document.createElement('span');
-                        band.className = 'road-band';
-                        layer.appendChild(band);
-                        const c1 = document.createElement('span');
-                        c1.className = 'road-corner corner-out-' + (i % 2 === 0 ? 'left' : 'right');
-                        const c2 = document.createElement('span');
-                        c2.className = 'road-corner corner-in-' + (side === 'left' ? 'left' : 'right');
-                        layer.appendChild(c1);
-                        layer.appendChild(c2);
-                    }
-
-                    // Jalur vertikal seksi ini
-                    const sideEl = document.createElement('span');
-                    sideEl.className = 'road-side';
-                    sideEl.setAttribute('data-side', side);
-                    layer.appendChild(sideEl);
-
-                    sec.appendChild(layer);
-
-                    // Polyline: masuk dari atas (dari band) sampai bawah seksi
-                    pts.push({ x, y: top, side });
-                    pts.push({ x, y: bottom, side });
+            let roadRaf = null;
+            const updateRoadCars = () => {
+                const doc = document.documentElement;
+                const scrollable = doc.scrollHeight - doc.clientHeight;
+                const progress = scrollable > 0 ? window.scrollY / scrollable : 0;
+                const stripHeight = doc.clientHeight - 60;
+                const offset = progress * (stripHeight - 16);
+                cars.forEach(car => {
+                    car.style.transform = `translate(-50%, ${offset}px)`;
                 });
-
-                // Perhitungan panjang segmen polyline
-                segLens = [];
-                totalLen = 0;
-                for (let i = 0; i < pts.length - 1; i++) {
-                    const dx = pts[i + 1].x - pts[i].x;
-                    const dy = pts[i + 1].y - pts[i].y;
-                    const len = Math.hypot(dx, dy);
-                    segLens.push(len);
-                    totalLen += len;
-                }
-
-                // Mobil: satu mobil mengikuti seluruh jalur
-                if (!car) {
-                    car = document.createElement('div');
-                    car.className = 'road-car';
-                    car.innerHTML =
-                        '<span class="road-car-body"></span>' +
-                        '<span class="road-car-wheel front"></span>' +
-                        '<span class="road-car-wheel back"></span>';
-                    document.body.appendChild(car);
-                }
-                car.style.display = '';
             };
 
-            const placeCar = () => {
-                if (!car || totalLen === 0 || pts.length < 2) return;
-                // Posisi "kendara" mobil: tengah viewport, dalam koordinat dokument
-                const viewH = document.documentElement.clientHeight;
-                const mid = window.scrollY + viewH * 0.5;
-                const p0 = pts[0], pN = pts[pts.length - 1];
-                const span = pN.y - p0.y || 1;
-                const t = Math.min(Math.max((mid - p0.y) / span, 0), 1);
-                const dist = t * totalLen;
-                let d = dist;
-                for (let i = 0; i < segLens.length; i++) {
-                    if (d <= segLens[i] || i === segLens.length - 1) {
-                        const f = segLens[i] ? Math.min(d / segLens[i], 1) : 0;
-                        const p = pts[i], q = pts[i + 1];
-                        const cx = p.x + (q.x - p.x) * f;
-                        const cy = p.y + (q.y - p.y) * f;
-                        const rot = q.y > p.y ? 90 : q.y < p.y ? -90 : 0; // arah vertikal
-                        car.style.left = (cx - R / 2) + 'px';
-                        car.style.top = (cy - 8) + 'px';
-                        car.style.transform = rot ? `rotate(${rot}deg)` : '';
-                        break;
-                    }
-                    d -= segLens[i];
-                }
-            };
-
-            let raf = null;
             const onScroll = () => {
-                if (raf) return;
-                raf = requestAnimationFrame(() => { placeCar(); raf = null; });
+                if (roadRaf) return;
+                roadRaf = requestAnimationFrame(() => {
+                    updateRoadCars();
+                    roadRaf = null;
+                });
             };
+
             window.addEventListener('scroll', onScroll, { passive: true });
-            window.addEventListener('resize', () => { rebuild(); placeCar(); });
-            rebuild();
-            placeCar();
+            window.addEventListener('resize', onScroll, { passive: true });
+            updateRoadCars();
         })();
 
         // ---------- INTEGRASI DATA LIVE (Future-Ready) ----------
