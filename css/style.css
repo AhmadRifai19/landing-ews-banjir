@@ -114,36 +114,20 @@ html, body {
     50%, 100% { opacity: 0.35; }
 }
 
-/* ===== CUSTOM SCROLLBAR & ROAD SCROLLBAR EFFECT (mirip GDGoC IPB) ===== */
-/* Elemen dekoratif: garis "jalan" vertikal di sisi kiri & kanan,
-   dengan garis putus-putus di tengahnya — persis seperti referensi GDGoC IPB.
-   Elemen ini tidak menggantikan scrollbar native; ia berada di atas konten. */
+/* ===== ROAD ZIG-ZAG (jalur vertikal + patah horizontal, mirip GDGoC IPB) ===== */
+/* Struktur per seksi (di-build oleh JS):
+   - .road-side  : jalur vertikal 28px di sisi kiri/kanan, dari band atas sampai bawah seksi
+   - .road-band  : pita horizontal 28px di atas setiap seksi, menghubungkan antar jalur
+   - .road-corner: sambungan L (28x28) di pojok antara band dan jalur
+   Jalur bergantian kiri-kanan per seksi, membentuk "belok patah" ala GDGoC. */
 
-.road-visual {
-    position: fixed;
-    top: 0;
-    width: 28px;          /* lebar road, seperti var(--road):28px di GDGoC */
-    height: 100vh;
-    z-index: 45;
-    pointer-events: none;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-.road-visual-left  { left:  12px; }
-.road-visual-right { right: 12px; }
-
-/* Garis "jalan": fill abu-abu + border ink 1px + garis putus-putus di tengah
-   (diambil dari .road-side di GDGoC IPB) */
-.road-line {
+.road-side {
     position: absolute;
-    top: 0;
+    top: 28px;
     bottom: 0;
-    width: 100%;
+    width: 28px;
     background-color: #c9cfd2;
     border-inline: 1px solid #172d43;
-    /* Garis putus-putus di tengah: white dashes di atas fill abu-abu */
     background-image: repeating-linear-gradient(
         to bottom,
         #f8fafc 0 16px,
@@ -153,18 +137,53 @@ html, body {
     background-position: 50% 0;
     background-repeat: no-repeat;
 }
+.road-side[data-side="left"]  { left: 12px; }
+.road-side[data-side="right"] { right: 12px; }
 
-/* Mobil kecil yang bergerak mengikuti scroll progress */
+/* Pita horizontal penghubung (di atas setiap seksi, dari tepi kiri ke kanan) */
+.road-band {
+    position: absolute;
+    top: 0;
+    left: 40px;
+    right: 40px;
+    height: 28px;
+    background-color: #c9cfd2;
+    border-block: 1px solid #172d43;
+    background-image: repeating-linear-gradient(
+        to right,
+        #f8fafc 0 16px,
+        transparent 16px 32px
+    );
+    background-size: 100% 4px;
+    background-position: 0 50%;
+    background-repeat: no-repeat;
+}
+
+/* Sudut belok: kotak 28x28 yang menyambung pita ke jalur
+   (border mengikuti arah masuk & keluar jalur, persis .road-turn di GDGoC) */
+.road-corner {
+    position: absolute;
+    top: 0;
+    width: 28px;
+    height: 28px;
+    background-color: #c9cfd2;
+}
+.road-corner.corner-in-left  { left:  12px; border-bottom: 1px solid #172d43; border-right: 1px solid #172d43; }
+.road-corner.corner-in-right { right: 12px; border-bottom: 1px solid #172d43; border-left:  1px solid #172d43; }
+.road-corner.corner-out-left  { left:  40px; border-top: 1px solid #172d43; border-right: 1px solid #172d43; }
+.road-corner.corner-out-right { right: 40px; border-top: 1px solid #172d43; border-left:  1px solid #172d43; }
+
+/* Mobil kecil yang mengikuti jalur zig-zag */
 .road-car {
     position: absolute;
-    top: 0;               /* di-set via JS: transform translateY */
-    left: 50%;
-    transform: translate(-50%, 0);
+    top: 0;
+    left: 0;
     width: 28px;
     height: 16px;
     background: #2563eb;
     border: 2px solid #0f172a;
     will-change: transform;
+    z-index: 2;
 }
 .road-car-body {
     position: absolute;
@@ -184,9 +203,17 @@ html, body {
 .road-car-wheel.front { left: 3px; }
 .road-car-wheel.back { right: 3px; }
 
-/* Mobile: sembunyikan road-visual agar tidak membuat halaman sempit */
+/* Road wrapper: absolute di dalam seksi, di atas konten */
+.road-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* Mobile: sembunyikan agar tidak sesak */
 @media (max-width: 768px) {
-    .road-visual { display: none; }
+    .road-layer, .road-side, .road-band, .road-corner, .road-car { display: none; }
 }
 /* Firefox */
 html {

@@ -33,23 +33,7 @@
 </head>
 <body class="bg-gray-50 text-gray-900 font-sans selection:bg-gray-200">
 
-    <!-- Dekorasi "Road" Vertikal (mengikuti scroll) — mirip referensi GDGoC IPB -->
-    <div class="road-visual road-visual-left" aria-hidden="true">
-        <span class="road-line"></span>
-        <span class="road-car">
-            <span class="road-car-body"></span>
-            <span class="road-car-wheel front"></span>
-            <span class="road-car-wheel back"></span>
-        </span>
-    </div>
-    <div class="road-visual road-visual-right" aria-hidden="true">
-        <span class="road-line"></span>
-        <span class="road-car">
-            <span class="road-car-body"></span>
-            <span class="road-car-wheel front"></span>
-            <span class="road-car-wheel back"></span>
-        </span>
-    </div>
+    <!-- Road zig-zag: dibuat dinamis oleh JS (per seksi), mirip GDGoC IPB -->
 
     <!-- Sticky Navbar -->
     <nav class="fixed top-0 w-full z-50 h-[49px] bg-white/95 backdrop-blur-sm border-b-2 border-gray-900 px-4 md:px-6">
@@ -155,7 +139,7 @@
     <!-- Main Content -->
     <main class="px-6 max-w-6xl mx-auto relative z-10 pt-16">
         <!-- Section 01: Kenalan (Tentang & Indikator Siaga) -->
-        <section id="tentang" class="scroll-mt-24 mb-32">
+        <section id="tentang" class="scroll-mt-24 mb-32" data-road="right">
             <span class="inline-block bg-blue-600 text-white border-2 border-slate-900 neo-shadow font-bold text-xs md:text-sm uppercase tracking-wider px-4 py-1.5 mb-6">01 • Kenalan</span>
             <h2 class="font-display text-3xl md:text-4xl font-bold mb-6 uppercase tracking-tight">Kenapa Kali Piring Perlu Dipantau?</h2>
             <p class="text-lg md:text-xl text-gray-600 mb-12 max-w-3xl leading-relaxed">Aliran Kali Piring yang melintasi area permukiman Madiun bisa naik dengan cepat saat hujan deras di hulu. Sistem ini hadir untuk mengubah data sensor lapangan menjadi peringatan dini yang langsung sampai ke ponsel warga—sebelum air meluap ke jalan dan rumah.</p>
@@ -189,7 +173,7 @@
         </section>
 
         <!-- Section 02: Tiga Pilar (Cara Kerja / Arsitektur Sistem) -->
-        <section id="tiga-pilar" class="scroll-mt-24 mb-32">
+        <section id="tiga-pilar" class="scroll-mt-24 mb-32" data-road="left">
             <div class="flex items-center justify-between mb-12 flex-wrap gap-4">
                 <span class="inline-block bg-blue-600 text-white border-2 border-slate-900 neo-shadow font-bold text-xs md:text-sm uppercase tracking-wider px-4 py-1.5">02 • Tiga Pilar</span>
                 <h2 class="font-display text-3xl md:text-4xl font-bold uppercase tracking-tight">Satu Aliran, Tiga Lapisan Sistem</h2>
@@ -245,7 +229,7 @@
         </section>
 
         <!-- Section 03: Pilih Jalurmu (Level 01–03) -->
-        <section id="pilih-jalur" class="scroll-mt-24 mb-32">
+        <section id="pilih-jalur" class="scroll-mt-24 mb-32" data-road="right">
             <div class="flex items-center justify-between mb-12 flex-wrap gap-4">
                 <span class="inline-block bg-amber-500 text-slate-900 border-2 border-slate-900 neo-shadow font-bold text-xs md:text-sm uppercase tracking-wider px-4 py-1.5">03 • Pilih Jalurmu</span>
                 <h2 class="font-display text-3xl md:text-4xl font-bold uppercase tracking-tight">Akses Sesuai Kebutuhanmu</h2>
@@ -288,7 +272,7 @@
         </section>
 
         <!-- Section 04: Simulasi Interaktif -->
-        <section id="simulasi" class="scroll-mt-24 mb-32 bg-slate-900 text-white p-8 md:p-12 border-2 border-slate-900 neo-shadow relative overflow-hidden">
+        <section id="simulasi" class="scroll-mt-24 mb-32 bg-slate-900 text-white p-8 md:p-12 border-2 border-slate-900 neo-shadow relative overflow-hidden" data-road="left">
             <!-- Decorative Water Wave Pattern -->
             <div class="absolute inset-x-0 bottom-0 h-20 overflow-hidden pointer-events-none opacity-40">
                 <div class="absolute w-full h-full bg-gradient-to-t from-blue-500/20 to-transparent"></div>
@@ -918,33 +902,130 @@
         slider.addEventListener('input', (e) => updateSim(parseInt(e.target.value)));
         updateSim(145); // kondisi awal
 
-        // ---------- ELEMEN "ROAD CAR" (animasi scrollbar custom ala GDGoC) ----------
-        // Mobil kecil di sisi kiri & kanan bergerak mengikuti scroll progress.
-        const roadCars = document.querySelectorAll('.road-car');
-        if (roadCars.length) {
-            let roadRaf = null;
-            const updateRoadCars = () => {
-                const doc = document.documentElement;
-                const scrollable = doc.scrollHeight - doc.clientHeight;
-                const progress = scrollable > 0 ? window.scrollY / scrollable : 0;
-                // Mobil bergerak dari atas (0) ke bawah (maxOffset) sesuai scroll
-                const maxOffset = doc.clientHeight - 60;
-                const offset = progress * (maxOffset - 16);
-                roadCars.forEach((car) => {
-                    car.style.transform = `translate(-50%, ${offset}px)`;
+        // ---------- ROAD ZIG-ZAG (jalur belok ala GDGoC IPB) ----------
+        // Membangun geometri "jalan" per seksi: jalur vertikal (kiri/kanan)
+        // + pita horizontal + sudut belok. Mobil kecil bergerak mengikuti
+        // jalur tersebut sesuai posisi scroll.
+        (function initRoadZigZag() {
+            const R = 28;            // lebar jalur, sama seperti var(--road) di GDGoC
+            const M = 12;           // margin tepi (left/right: 12px)
+            const mobile = window.matchMedia('(max-width: 768px)');
+            const sections = Array.from(document.querySelectorAll('[data-road]'));
+            if (!sections.length) return;
+
+            let car = null;
+            let laneX = { left: 0, right: 0 };
+            let pts = [];            // polyline jalur (koordinat dokument)
+            let segLens = [];        // panjang tiap segmen
+            let totalLen = 0;
+
+            const rebuild = () => {
+                const hidden = mobile.matches;
+                document.querySelectorAll('.road-layer').forEach(el => el.remove());
+                if (hidden) { laneX = { left: 0, right: 0 }; pts = []; segLens = []; totalLen = 0; if (car) car.style.display = 'none'; return; }
+
+                const docTop = document.documentElement.getBoundingClientRect().top; // scrollY
+                const viewW = window.innerWidth;
+                laneX = { left: M + R / 2, right: viewW - M - R / 2 };
+
+                pts = [];
+                sections.forEach((sec, i) => {
+                    const side = sec.getAttribute('data-road');
+                    const top = sec.offsetTop - docTop;
+                    const bottom = sec.offsetTop + sec.offsetHeight - docTop;
+                    const x = laneX[side];
+
+                    // Layer road per seksi (absolute, inset:0, pointer-events none)
+                    const layer = document.createElement('div');
+                    layer.className = 'road-layer';
+                    layer.setAttribute('aria-hidden', 'true');
+
+                    if (i > 0) {
+                        // Pita horizontal di atas seksi + 2 sudut belok
+                        const band = document.createElement('span');
+                        band.className = 'road-band';
+                        layer.appendChild(band);
+                        const c1 = document.createElement('span');
+                        c1.className = 'road-corner corner-out-' + (i % 2 === 0 ? 'left' : 'right');
+                        const c2 = document.createElement('span');
+                        c2.className = 'road-corner corner-in-' + (side === 'left' ? 'left' : 'right');
+                        layer.appendChild(c1);
+                        layer.appendChild(c2);
+                    }
+
+                    // Jalur vertikal seksi ini
+                    const sideEl = document.createElement('span');
+                    sideEl.className = 'road-side';
+                    sideEl.setAttribute('data-side', side);
+                    layer.appendChild(sideEl);
+
+                    sec.appendChild(layer);
+
+                    // Polyline: masuk dari atas (dari band) sampai bawah seksi
+                    pts.push({ x, y: top, side });
+                    pts.push({ x, y: bottom, side });
                 });
+
+                // Perhitungan panjang segmen polyline
+                segLens = [];
+                totalLen = 0;
+                for (let i = 0; i < pts.length - 1; i++) {
+                    const dx = pts[i + 1].x - pts[i].x;
+                    const dy = pts[i + 1].y - pts[i].y;
+                    const len = Math.hypot(dx, dy);
+                    segLens.push(len);
+                    totalLen += len;
+                }
+
+                // Mobil: satu mobil mengikuti seluruh jalur
+                if (!car) {
+                    car = document.createElement('div');
+                    car.className = 'road-car';
+                    car.innerHTML =
+                        '<span class="road-car-body"></span>' +
+                        '<span class="road-car-wheel front"></span>' +
+                        '<span class="road-car-wheel back"></span>';
+                    document.body.appendChild(car);
+                }
+                car.style.display = '';
             };
+
+            const placeCar = () => {
+                if (!car || totalLen === 0 || pts.length < 2) return;
+                // Posisi "kendara" mobil: tengah viewport, dalam koordinat dokument
+                const viewH = document.documentElement.clientHeight;
+                const mid = window.scrollY + viewH * 0.5;
+                const p0 = pts[0], pN = pts[pts.length - 1];
+                const span = pN.y - p0.y || 1;
+                const t = Math.min(Math.max((mid - p0.y) / span, 0), 1);
+                const dist = t * totalLen;
+                let d = dist;
+                for (let i = 0; i < segLens.length; i++) {
+                    if (d <= segLens[i] || i === segLens.length - 1) {
+                        const f = segLens[i] ? Math.min(d / segLens[i], 1) : 0;
+                        const p = pts[i], q = pts[i + 1];
+                        const cx = p.x + (q.x - p.x) * f;
+                        const cy = p.y + (q.y - p.y) * f;
+                        const rot = q.y > p.y ? 90 : q.y < p.y ? -90 : 0; // arah vertikal
+                        car.style.left = (cx - R / 2) + 'px';
+                        car.style.top = (cy - 8) + 'px';
+                        car.style.transform = rot ? `rotate(${rot}deg)` : '';
+                        break;
+                    }
+                    d -= segLens[i];
+                }
+            };
+
+            let raf = null;
             const onScroll = () => {
-                if (roadRaf) return;
-                roadRaf = requestAnimationFrame(() => {
-                    updateRoadCars();
-                    roadRaf = null;
-                });
+                if (raf) return;
+                raf = requestAnimationFrame(() => { placeCar(); raf = null; });
             };
             window.addEventListener('scroll', onScroll, { passive: true });
-            window.addEventListener('resize', onScroll, { passive: true });
-            updateRoadCars();
-        }
+            window.addEventListener('resize', () => { rebuild(); placeCar(); });
+            rebuild();
+            placeCar();
+        })();
 
         // ---------- INTEGRASI DATA LIVE (Future-Ready) ----------
         // Contoh polling data live dari Firebase Realtime Database / REST API Rust (Axum).
