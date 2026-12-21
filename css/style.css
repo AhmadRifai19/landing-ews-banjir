@@ -218,6 +218,43 @@ section[data-road="left"] .road-turn-out {
     border-left: 1px solid var(--road-ink);
 }
 
+/* Bulatan check point di setiap belokan jalur */
+.road-checkpoint {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 12px;
+    height: 12px;
+    margin: -6px 0 0 -6px;
+    border-radius: 50%;
+    background: var(--road-fill, #38a3dc);
+    border: 2px solid #0f172a;
+    box-shadow: 0 0 0 2px rgba(255,255,255,0.7);
+    z-index: 4;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0;
+}
+
+/* Check point finish (bulatan merah besar + ikon centang) */
+.road-checkpoint--finish {
+    background: #ef4444;
+    width: 16px;
+    height: 16px;
+    margin: -8px 0 0 -8px;
+    position: absolute;
+    z-index: 5;
+}
+.road-checkpoint--finish::after {
+    content: "✓";
+    color: #fff;
+    font-size: 11px;
+    font-weight: 900;
+    line-height: 1;
+}
+
 /* Kapal patroli top-down mengikuti aliran sungai zig-zag (koordinat .journey) */
 .road-car {
     position: absolute;

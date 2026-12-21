@@ -6,7 +6,7 @@
     <title>EWS Banjir Kali Piring | Madiun</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css?v=28">
+    <link rel="stylesheet" href="css/style.css?v=29">
     <style>
         @keyframes marquee {
             0% { transform: translateX(0); }
@@ -949,6 +949,20 @@
                     const outX = side === 'right' ? right - half : left + half;
                     const topY = top + half;
 
+                    // ===== CHECK POINT (bulatan di sudut belokan) =====
+                    // Titik transisi: (inX, topY) -> (outX, topY) -> (outX, bottom)
+                    // 1. Belokan masuk: di (outX, topY) — tempat perahu mulai belok
+                    const cpIn = document.createElement('div');
+                    cpIn.className = 'road-checkpoint';
+                    cpIn.style.transform = `translate(${outX}px, ${topY}px)`;
+                    layer.appendChild(cpIn);
+
+                    // 2. Belokan keluar: di (outX, bottom) — tempat perahu menapak di akhir section
+                    const cpOut = document.createElement('div');
+                    cpOut.className = 'road-checkpoint';
+                    cpOut.style.transform = `translate(${outX}px, ${bottom}px)`;
+                    layer.appendChild(cpOut);
+
                     // Segmen horizontal (road-top)
                     const hLen = Math.abs(outX - inX);
                     segments.push({
@@ -969,6 +983,15 @@
                     });
                     totalLen += vLen;
                 });
+
+                // ===== FINISH POINT (bulatan merah di ujung paling akhir) =====
+                if (segments.length) {
+                    const lastSeg = segments[segments.length - 1];
+                    const finishCp = document.createElement('div');
+                    finishCp.className = 'road-checkpoint road-checkpoint--finish';
+                    finishCp.style.transform = `translate(${lastSeg.x2}px, ${lastSeg.y2}px)`;
+                    journey.appendChild(finishCp);
+                }
 
                 if (!car) {
                     car = document.createElement('div');
