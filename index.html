@@ -6,7 +6,7 @@
     <title>EWS Banjir Kali Piring | Madiun</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css?v=23">
+    <link rel="stylesheet" href="css/style.css?v=24">
     <style>
         @keyframes marquee {
             0% { transform: translateX(0); }
@@ -961,8 +961,8 @@
 
                     const laneOf = (s) =>
                         s === 'left'
-                            ? secLeftDoc + 14                  // 28px jalur, pusat di x+14
-                            : secLeftDoc + sec.offsetWidth - 14; // pusat jalur kanan
+                            ? secLeftDoc - 80 + 14
+                            : secLeftDoc + sec.offsetWidth + 80 - 14;
 
                     const thisCenter = sideCenterDoc;
                     const prevCenter = i > 0
