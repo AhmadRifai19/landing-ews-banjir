@@ -1,61 +1,18 @@
 /* Minimalist global styles */
-body {
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html, body {
     background-color: #f8fafc;
     color: #0f172a;
     overflow-x: hidden;
-}
-
-/* ===== SCROLL CAR ANIMATION ===== */
-/* Garis lengkung putus-putus di layer z-5 dengan opacity-30 (di bawah UI z-10) */
-.scroll-track {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100vw;
-    height: 100%;
-    z-index: 5;
-    pointer-events: none;
-    overflow: visible;
-}
-
-.scroll-track-svg {
     width: 100%;
-    height: 100%;
-    display: block;
-    opacity: 0.3;
+    margin: 0;
+    padding: 0;
 }
 
-.scroll-car {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 44px;
-    height: 28px;
-    transform-origin: center;
-    z-index: 50;
-    pointer-events: none;
-    will-change: transform, left, top, opacity;
-    transition: opacity 0.3s ease-out;
-}
-
-.car-body {
-    background-color: #111827; /* Gray-900 */
-    border: 2px solid #000000;
-    width: 40px;
-    height: 24px;
-}
-
-.car-wheel {
-    position: absolute;
-    bottom: -6px;
-    width: 12px;
-    height: 12px;
-    background: #000000;
-    border-radius: 2px;
-}
-
-.car-wheel.front { left: 4px; }
-.car-wheel.back { right: 4px; }
+/* Hapus padding body agar hero 3D true full wide */
 
 /* ===== TAB / TOGGLE SIMULASI vs MINIGAME ===== */
 [data-sim-tab] {
@@ -101,4 +58,324 @@ body {
 @keyframes water-bar-blink {
     0%, 49% { opacity: 1; }
     50%, 100% { opacity: 0.35; }
+}
+
+/* ===== ALIRAN SUNGAI ZIG-ZAG (tema Kali Piring, struktur ala GDGoC IPB) ===== */
+.journey {
+    --road: 28px;
+    --road-fill: #38a3dc;
+    --road-ink: #172d43;
+    --road-dash: rgba(255, 255, 255, 0.72);
+    --road-pad: clamp(24px, 4.4vw, 64px);
+    --checker: repeating-conic-gradient(var(--road-ink) 0 25%, #e0f2fe 0 50%);
+    position: relative;
+    width: 100%;
+    background-color: #f8fafc;
+}
+
+/* Garis batas akhir di bagian bawah .journey */
+.journey::after {
+    content: "";
+    display: block;
+    height: 16px;
+    border-block: 1px solid var(--road-ink);
+    background: var(--checker) 0 0 / 16px 16px;
+}
+
+section[data-road] {
+    position: relative;
+    width: min(1400px, 100% - 32px);
+    margin-inline: auto;
+    margin-bottom: 0;
+    padding: calc(var(--road) + 72px) calc(var(--road) + var(--road-pad)) 96px;
+}
+
+section[data-road] > :not(.road-layer) {
+    position: relative;
+    z-index: 1;
+}
+
+.road-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.road-layer > span {
+    position: absolute;
+    background-color: var(--road-fill);
+}
+
+/* Pita air horizontal di atas seksi — menghubungkan jalur antar seksi */
+.road-top {
+    top: 0;
+    left: var(--road);
+    right: var(--road);
+    height: var(--road);
+    border-block: 1px solid var(--road-ink);
+    background-image:
+        repeating-linear-gradient(
+            90deg,
+            var(--road-dash) 0 18px,
+            transparent 18px 40px
+        ),
+        repeating-linear-gradient(
+            90deg,
+            transparent 0 14px,
+            rgba(224, 242, 254, 0.5) 14px 28px,
+            transparent 28px 44px
+        );
+    background-size: 40px 3px, 44px 2px;
+    background-position: 0 38%, 0 70%;
+    background-repeat: repeat-x;
+    animation: river-flow-right 1.6s linear infinite;
+}
+
+section[data-road="left"] .road-top {
+    animation-name: river-flow-left;
+}
+
+/* Jalur air vertikal di sisi dalam kiri/kanan seksi */
+.road-side {
+    top: var(--road);
+    bottom: 0;
+    width: var(--road);
+    border-inline: 1px solid var(--road-ink);
+    background-image:
+        repeating-linear-gradient(
+            to bottom,
+            var(--road-dash) 0 18px,
+            transparent 18px 40px
+        ),
+        repeating-linear-gradient(
+            to bottom,
+            transparent 0 14px,
+            rgba(224, 242, 254, 0.5) 14px 28px,
+            transparent 28px 44px
+        );
+    background-size: 3px 40px, 2px 44px;
+    background-position: 38% 0, 70% 0;
+    background-repeat: repeat-y;
+    animation: river-flow-down 1.6s linear infinite;
+}
+
+@keyframes river-flow-right {
+    from { background-position: 0 38%, 0 70%; }
+    to { background-position: 40px 38%, 44px 70%; }
+}
+
+@keyframes river-flow-left {
+    from { background-position: 0 38%, 0 70%; }
+    to { background-position: -40px 38%, -44px 70%; }
+}
+
+@keyframes river-flow-down {
+    from { background-position: 38% 0, 70% 0; }
+    to { background-position: 38% 40px, 70% 44px; }
+}
+
+/* Sudut belok 28x28 — tanpa garis internal, hanya tepi luar aliran */
+.road-turn {
+    top: 0;
+    width: var(--road);
+    height: var(--road);
+}
+
+section[data-road="right"] .road-side,
+section[data-road="right"] .road-turn-out,
+section[data-road="left"] .road-turn-in {
+    right: 0;
+}
+
+section[data-road="left"] .road-side,
+section[data-road="left"] .road-turn-out,
+section[data-road="right"] .road-turn-in {
+    left: 0;
+}
+
+.road-turn-in {
+    border-bottom: 1px solid var(--road-ink);
+}
+
+section[data-road="right"] .road-turn-in {
+    border-left: 1px solid var(--road-ink);
+}
+
+section[data-road="left"] .road-turn-in {
+    border-right: 1px solid var(--road-ink);
+}
+
+.road-turn-out {
+    border-top: 1px solid var(--road-ink);
+}
+
+section[data-road="right"] .road-turn-out {
+    border-right: 1px solid var(--road-ink);
+}
+
+section[data-road="left"] .road-turn-out {
+    border-left: 1px solid var(--road-ink);
+}
+
+/* Ikon Checkpoint Bendera Pos Pantau EWS */
+.road-checkpoint {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 24px;
+    height: 24px;
+    margin: -12px 0 0 -12px;
+    background: #3b82f6;
+    border: 2px solid #0f172a;
+    box-shadow: 2px 2px 0px #0f172a;
+    border-radius: 4px;
+    z-index: 20;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.road-checkpoint::after {
+    content: "🚩";
+    font-size: 13px;
+    line-height: 1;
+}
+
+/* Check point finish (bendera merah / checkered) */
+.road-checkpoint--finish {
+    background: #ef4444;
+    width: 28px;
+    height: 28px;
+    margin: -14px 0 0 -14px;
+    z-index: 21;
+}
+.road-checkpoint--finish::after {
+    content: "🏁";
+    font-size: 14px;
+}
+
+/* Check point start (bendera hijau) */
+.road-checkpoint--start {
+    background: #22c55e;
+    z-index: 21;
+}
+.road-checkpoint--start::after {
+    content: "🚩";
+    font-size: 13px;
+}
+
+/* Kapal patroli top-down mengikuti aliran sungai zig-zag (koordinat .journey) */
+.road-car {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 44px;
+    height: 24px;
+    margin: -12px 0 0 -22px;
+    will-change: transform;
+    z-index: 5;
+    pointer-events: none;
+    visibility: hidden;
+    filter: drop-shadow(2px 2px rgba(23, 45, 67, 0.3));
+}
+.road-car[data-heading] {
+    visibility: visible;
+}
+.road-car svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* Mobile: 1 jalur vertikal ramping di sisi kiri (ala GDGoC IPB) */
+@media (max-width: 768px) {
+    .journey {
+        --road: 12px;
+        --lane: 14px;
+    }
+    section[data-road] {
+        width: 100%;
+        padding: 56px 16px 64px calc(var(--lane) + var(--road) + 18px);
+    }
+    /* Jalur horizontal & belokan disembunyikan: di mobile sungai jadi
+       satu jalur vertikal di sisi kiri */
+    .road-top,
+    .road-turn {
+        display: none;
+    }
+    /* Kapal & flag tetap tampil, ukurannya diperkecil tanpa CSS `scale`
+       (CSS `scale` berjalan sebelum `transform: translate()`, yang menggeser posisi Y) */
+    .road-car {
+        width: 26px;
+        height: 14px;
+        margin: -7px 0 0 -13px;
+    }
+    .road-checkpoint {
+        width: 19px;
+        height: 19px;
+        margin: -9.5px 0 0 -9.5px;
+    }
+    .road-checkpoint::after {
+        font-size: 10px;
+    }
+    .road-checkpoint--finish {
+        width: 22px;
+        height: 22px;
+        margin: -11px 0 0 -11px;
+    }
+    .road-checkpoint--finish::after {
+        font-size: 11px;
+    }
+    .road-side,
+    section[data-road="right"] .road-side,
+    section[data-road="left"] .road-side {
+        top: 0;
+        left: var(--lane);
+        right: auto;
+        background-image: repeating-linear-gradient(
+            to bottom,
+            var(--road-dash) 0 8px,
+            transparent 8px 18px
+        );
+        background-size: 2px 18px;
+        background-repeat: repeat-y;
+        background-position: 50% 0;
+        animation: river-flow-down-mobile 1.2s linear infinite;
+    }
+}
+
+@keyframes river-flow-down-mobile {
+    from { background-position: 50% 0; }
+    to { background-position: 50% 18px; }
+}
+/* Firefox */
+html {
+    scrollbar-width: thin;
+    scrollbar-color: #0f172a #e2e8f0;
+}
+
+/* WebKit (Chrome, Edge, Safari) */
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: #e2e8f0;
+    border-left: 2px solid #0f172a;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #0f172a;
+    border: 2px solid #e2e8f0;
+    border-radius: 0; /* sharp, matches neo-brutalist */
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #2563eb; /* blue accent on hover */
+}
+
+::-webkit-scrollbar-corner {
+    background: #e2e8f0;
 }

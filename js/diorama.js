@@ -8,8 +8,10 @@ function initDiorama() {
   scene.background = new THREE.Color(0xfdf7ec); // cream sky
   scene.fog = new THREE.Fog(0xfdf7ec, 24, 44);
 
-  const camera = new THREE.PerspectiveCamera(45, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
-  camera.position.set(0, 5, 14);
+  const aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
+  const isPortrait = aspect < 0.85;
+  const camera = new THREE.PerspectiveCamera(isPortrait ? 52 : 45, aspect, 0.1, 100);
+  camera.position.set(0, isPortrait ? 5.8 : 5, isPortrait ? 19 : 14);
   camera.lookAt(0, 2.5, 0);
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
@@ -141,23 +143,24 @@ function initDiorama() {
   // Dek jembatan sejajar permukaan jalan (top = 0) -> nyambung mulus dengan sayap jalan
   box(0, -0.1, 0, 8.0, 0.2, 2.0, steelMat);
 
-  // Truss verticals (kiri & kanan)
+  // Truss verticals (kiri & kanan, penuh dari dek y=0 sampai top rail y=0.9)
   for (let i = -3; i <= 3; i++) {
-    box(i, 0.5, 0.9, 0.15, 0.4, 0.15, steelDark);
-    box(i, 0.5, -0.9, 0.15, 0.4, 0.15, steelDark);
+    box(i, 0.45, 0.9, 0.15, 0.9, 0.15, steelDark);
+    box(i, 0.45, -0.9, 0.15, 0.9, 0.15, steelDark);
   }
-  // Truss diagonals (kiri & kanan)
+  // Truss diagonals (kiri & kanan, tepat menyambung antar tiang dari y=0 ke y=0.9)
+  const diagLen = Math.hypot(1.0, 0.9);
+  const diagAng = Math.atan2(0.9, 1.0);
   for (let i = -3; i < 3; i++) {
-    const mk = (y, z, rot) => {
-      const d = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.12, 0.12), steelDark);
-      d.position.set(i + 0.5, y, z);
+    const mk = (z, rot) => {
+      const d = new THREE.Mesh(new THREE.BoxGeometry(diagLen, 0.1, 0.1), steelDark);
+      d.position.set(i + 0.5, 0.45, z);
       d.rotation.z = rot;
       root.add(d);
     };
-    mk(0.8, 0.9, 0.3);
-    mk(0.2, 0.9, -0.3);
-    mk(0.8, -0.9, -0.3);
-    mk(0.2, -0.9, 0.3);
+    const dir = (i % 2 === 0) ? 1 : -1;
+    mk(0.9, dir * diagAng);
+    mk(-0.9, -dir * diagAng);
   }
   // Top rail (kiri & kanan)
   box(0, 0.9, 0.9, 8.0, 0.1, 0.1, steelDark);
@@ -211,6 +214,32 @@ function initDiorama() {
 
   g.position.set(3.6, 0, 2.4); // tepi kanan sungai, tidak menghalangi jembatan
   root.add(g);
+
+  // ---------- PERAHU PATROLI (voxel, melaju pelan di dalam jalur sungai) ----------
+  const hullMat = mat(0xf59e0b);
+  const cabinMat = mat(0xf8fafc);
+  const boatG = new THREE.Group();
+  // lambung
+  box(0, 0.0, 0, 1.6, 0.22, 0.6, hullMat, boatG);
+  // dek
+  box(0, 0.16, 0, 1.4, 0.08, 0.5, hullMat, boatG);
+  // kabin
+  box(0.35, 0.42, 0, 0.55, 0.45, 0.5, cabinMat, boatG);
+  // jendela kabin (kotak gelap)
+  box(0.35, 0.46, 0.28, 0.35, 0.18, 0.02, mat(0x1f2933), boatG);
+  // tiang radar kecil di belakang kabin
+  box(-0.6, 0.3, 0, 0.06, 0.3, 0.06, mat(0x374151), boatG);
+  // lampu hijau kecil di atas tiang
+  const boatLight = new THREE.Mesh(
+    new THREE.SphereGeometry(0.09, 8, 8),
+    new THREE.MeshBasicMaterial({ color: 0x39ff14 })
+  );
+  boatLight.position.set(-0.6, 0.5, 0);
+  boatG.add(boatLight);
+  const boatLight2 = new THREE.PointLight(0x39ff14, 0.6, 4);
+  boatLight2.position.set(-0.6, 0.55, 0);
+  boatG.add(boatLight2);
+  root.add(boatG);
 
 // ---------- BACKGROUND (pepohonan rimbun & area sawah latar belakang) ----------
 const leafMats = [mat(0x2f9e44), mat(0x37b24d), mat(0x40c057)];
@@ -270,16 +299,27 @@ cloud(11, 6.2, -9.5, 0.8);
       s.position.z = -6.5 + ((s.userData.baseZ + t * s.userData.speed + 6.5) % 13);
     });
 
+    // perahu patroli: melaju bolak-balik di ruas sungai terbuka (z 2.5..10.5), selaras bagian depan
+    const pp = (t * 0.55) % 16;
+    const boatZ = 2.5 + Math.min(pp, 16 - pp);
+    const boatX = -1.8 + Math.sin(boatZ * 0.5) * 0.35;
+    boatG.position.set(boatX, -0.2 + 0.04 * Math.sin(t * 2.1), boatZ);
+    boatG.rotation.y = -Math.cos(boatZ * 0.5) * 0.12 * (pp < 8 ? 1 : -1);
+
     // balon berkedip
     const pulse = 0.6 + 0.4 * Math.sin(t * 4);
     beaconLight.intensity = 0.5 * pulse + 0.3;
     beacon.scale.setScalar(0.9 + 0.15 * pulse);
 
     // rotasi kamera halus mengikuti mouse
+    const curAspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
+    const baseY = curAspect < 0.85 ? 5.8 : 5;
+    const baseZ = curAspect < 0.85 ? 19 : 14;
     const targetX = mouse.x * 1.5;
-    const targetY = 5 - mouse.y * 1.5;
+    const targetY = baseY - mouse.y * 1.5;
     camera.position.x += (targetX - camera.position.x) * 0.04;
     camera.position.y += (targetY - camera.position.y) * 0.04;
+    camera.position.z += (baseZ - camera.position.z) * 0.06;
     camera.lookAt(0, 2.5, 0);
 
     renderer.render(scene, camera);
@@ -288,9 +328,11 @@ cloud(11, 6.2, -9.5, 0.8);
 
   // ---------- RESIZE ----------
   function resize() {
-    const w = canvas.clientWidth, h = canvas.clientHeight;
+    const w = canvas.clientWidth, h = Math.max(1, canvas.clientHeight);
+    const asp = w / h;
     renderer.setSize(w, h, false);
-    camera.aspect = w / h;
+    camera.fov = asp < 0.85 ? 52 : 45;
+    camera.aspect = asp;
     camera.updateProjectionMatrix();
   }
   window.addEventListener('resize', resize);
